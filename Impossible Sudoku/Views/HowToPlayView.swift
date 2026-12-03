@@ -8,10 +8,10 @@ struct HowToPlayView: View {
     @State var page = 0
 
     private let pages: [(title: String, body: String)] = [
-        ("Every digit scores", "Place the right digit to score. Place the next one within 20 seconds to grow your combo, up to ×5."),
-        ("Notes for many cells", "Turn on Notes, then tap or drag across cells. A digit you press goes into all of them."),
-        ("Cross out", "In Notes, press a digit that's already noted to cross it out. Press it again to remove it."),
-        ("Spot a digit", "Tap a number on the board, or press one with nothing selected. Every copy lights up, and so does every cell where you noted it. Tap it again to turn the light off."),
+        ("Right scores, wrong costs a heart", "Every digit is checked as you place it. A right one scores, and the next one within 20 seconds grows your combo, up to ×5. A wrong one is rejected and costs a heart. You have 3 hearts per run."),
+        ("Notes", "Turn on Notes, then tap or drag across cells. A digit you press goes into all of them. Auto notes writes every possible digit into every empty cell."),
+        ("Cross out, and cells fill themselves", "In Notes, press a digit that's already noted to cross it out. Press it again to remove it. When a cell has one note left and you have ruled out every other possible digit, it fills itself and scores. If that last note is wrong, it costs a heart."),
+        ("Spot a digit", "Tap a number on the board, or press a key with no cell selected. Every copy lights up, and so does every cell that still notes it. If a row, column or box has one lit cell, the number goes there. Tap again to turn the light off."),
         ("Scoring", ""),
     ]
 
@@ -41,10 +41,16 @@ struct HowToPlayView: View {
                         pageContent(k, wide: k < 4 && pageGeo.size.width > pageGeo.size.height * 1.25 && pageGeo.size.width >= 600,
                                     big: pageGeo.size.width >= 700 && pageGeo.size.height >= 800)
                             .padding(.horizontal, 28)
-                            .padding(.vertical, 24)
+                            .padding(.top, 24)
+                            .padding(.bottom, 44)   // clear of the page dots, also when the text is long enough to scroll
                             .frame(maxWidth: .infinity, minHeight: pageGeo.size.height - 40)
                     }
                     .scrollBounceBehavior(.basedOnSize)
+                    // A long page fades out where it runs under the page dots instead of colliding with them.
+                    .mask(VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 36)
+                    })
                     }
                     .tag(k)
                 }
@@ -83,7 +89,7 @@ struct HowToPlayView: View {
                 if k < 4 {
                     DemoBoard(kind: k)
                         .scaleEffect(big ? 1.4 : 1)
-                        .frame(height: big ? 322 : 230)
+                        .frame(height: big ? 350 : 250)
                 }
                 Text(pages[k].title).font(Typo.title).foregroundStyle(Palette.onGround)
                     .multilineTextAlignment(.center)
@@ -102,6 +108,8 @@ struct HowToPlayView: View {
 
     private func finish() {
         seenHowTo = true
+        // Whoever has read these pages has met Auto fill, so the one-time note about it is not needed.
+        UserDefaults.standard.set(true, forKey: SettingsKey.autoFillIntroSeen)
         dismiss()
         if let t = store.pendingTierAfterHowTo {
             // Cleared only when the run starts, so the buttons keep their labels while this screen slides away.
@@ -114,19 +122,31 @@ struct HowToPlayView: View {
 }
 
 private struct ScoringList: View {
-    private let rules: [(String, String)] = [
-        ("star.fill", "Each correct digit scores points. Harder puzzles and higher combos score more."),
-        ("timer", "The next correct digit within 20 seconds grows the combo, up to ×5."),
-        ("heart.fill", "A wrong digit costs a heart and 250 points, and your score can drop below zero. Lose all 3 hearts and the run ends."),
-        ("sparkles", "Solve with no mistakes to get a heart back. Use no hints as well for a clean bonus."),
-        ("stopwatch.fill", "Finish under par for a time bonus. Par starts at 15 minutes for a 4.0."),
-        ("lightbulb.fill", "A hint costs 300 points and names the technique. Revealing the digit costs 500 more."),
-    ]
+    /// The rules as the game applies them, built from the same numbers the game uses.
+    private var rules: [(String, String)] {
+        let wrong = Rules.costsScale
+            ? "A wrong digit, placed or filled from your notes, costs a heart and points, more on harder puzzles."
+            : "A wrong digit, placed or filled from your notes, costs a heart and \(Rules.mistakeCost) points."
+        let debt = Rules.scoreFloor ? "" : " Your score can drop below zero."
+        let more = Rules.revealDoubles ? "costs more, doubles each time and scores nothing." : "costs more and scores nothing."
+        let hint = Rules.costsScale
+            ? "A hint costs the price on its button. Revealing a digit " + more
+            : "A hint costs \(Rules.hintCost) points. Revealing a digit costs \(Rules.revealCost) more and scores nothing."
+        let forfeit = Rules.hintForfeitsTimeBonus ? " A puzzle solved with a hint earns no time bonus." : ""
+        return [
+            ("star.fill", "A right digit scores 100 times the puzzle's multiplier times your combo. The multiplier is the rating minus 3. A cell that fills itself scores the same."),
+            ("timer", "Each right digit within 20 seconds of the last one grows the combo, up to ×5. A longer wait, a hint or a wrong digit resets it."),
+            ("heart.fill", wrong + " Lose all 3 hearts and the run ends." + debt),
+            ("sparkles", "Solve with no wrong digits to win a heart back. Use no hints either for the clean bonus."),
+            ("stopwatch.fill", "Every minute under par earns a time bonus. Par starts at 15 minutes for a 4.0."),
+            ("lightbulb.fill", hint + forfeit),
+        ]
+    }
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             ForEach(rules, id: \.1) { r in
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: r.0).foregroundStyle(Palette.gold).frame(width: 24)
+                    Image(systemName: r.0).foregroundStyle(r.0 == "heart.fill" ? Palette.accent : Palette.gold).frame(width: 24)
                     Text(r.1).font(Typo.body).foregroundStyle(Palette.onGround2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -164,6 +184,8 @@ private struct DemoBoard: View {
             }
             .frame(width: 3 * cell, height: 3 * cell)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            // Palettes that rule their boxes in ink give the card an ink edge. Clear in the others.
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.boardBed, lineWidth: 1.5))
             .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
             if kind == 0 {
                 ComboRing(combo: step >= 2 ? 2 : 1, fraction: step >= 1 ? (step >= 2 ? 0.95 : 0.7) : 0, diameter: 44)
@@ -193,23 +215,32 @@ private struct DemoBoard: View {
                      wrongDigit: nil, wrongToken: 0, hidden: false, waveToken: 0, waveDelay: 0,
                      pulseActive: false, pulseToken: 0, pulseDelay: 0)
         case 1:
+            // Three cells are picked one after the other, then one key puts a 5 in all of them.
             let sel: Set<Int> = step == 0 ? [] : step == 1 ? [0, 1] : [0, 1, 2]
             let noted = step >= 3 && [0, 1, 2].contains(i)
             CellView(size: cell, value: i == 4 ? 6 : 0, given: true,
-                     notes: noted ? Sudoku.bit(4) | Sudoku.bit(8) : Sudoku.bit(8), cross: 0, focusDigit: 0, focus: .none,
+                     notes: noted ? Sudoku.bit(5) : 0, cross: 0, focusDigit: 0, focus: .none,
                      selected: sel.contains(i) || (step >= 3 && [0, 1, 2].contains(i)), hintKey: false, hintTarget: false,
                      wrongDigit: nil, wrongToken: 0, hidden: false, waveToken: 0, waveDelay: 0,
                      pulseActive: false, pulseToken: 0, pulseDelay: 0)
         case 2:
-            let crossed = step == 1 || step == 2
-            let notes = Sudoku.bit(2) | Sudoku.bit(5) | Sudoku.bit(7)
-            CellView(size: cell, value: [0, 4, 8].contains(i) ? [3, 0, 0, 0, 1, 0, 0, 0, 9][i] : 0, given: true,
-                     notes: [0, 4, 8].contains(i) ? 0 : (step == 3 && [1, 2, 5].contains(i) ? notes & ~Sudoku.bit(2) : notes),
-                     cross: crossed && [1, 2, 5].contains(i) ? Sudoku.bit(2) : 0,
-                     focusDigit: 0, focus: .none,
-                     selected: [1, 2, 5].contains(i) && step < 3, hintKey: false, hintTarget: false,
+            // A 2 is crossed out of three cells. The one that is left with a single note shows the cue, then fills itself.
+            let picked = [1, 2, 5].contains(i)
+            let wide = Sudoku.bit(2) | Sudoku.bit(5) | Sudoku.bit(7), narrow = Sudoku.bit(2) | Sudoku.bit(7)
+            let filled = step == 3 && i == 1
+            let givens = [3, 0, 0, 0, 1, 0, 0, 0, 9]
+            let value: Int = givens[i] != 0 ? givens[i] : (filled ? 7 : 0)
+            // Once the 7 is placed, its box mates lose their 7, as on the real board.
+            let own: Int = i == 1 ? narrow : (step == 3 ? wide & ~Sudoku.bit(7) : wide)
+            let notes: Int = picked && !filled ? own : 0
+            let cross: Int = picked && step >= 1 && !filled ? Sudoku.bit(2) : 0
+            let arming = step == 2 && i == 1
+            CellView(size: cell, value: value, given: !picked, notes: notes, cross: cross, focusDigit: 0, focus: .none,
+                     selected: picked && step < 2, hintKey: false, hintTarget: false,
                      wrongDigit: nil, wrongToken: 0, hidden: false, waveToken: 0, waveDelay: 0,
-                     pulseActive: false, pulseToken: 0, pulseDelay: 0)
+                     pulseActive: false, pulseToken: 0, pulseDelay: 0,
+                     fillToken: filled ? 1 : 0, fillDelay: 0, armed: arming, armToken: arming ? 1 : 0, armDuration: 0.8)
+                .equatable()
         default:
             let vals = [0, 0, 0, 0, 7, 0, 0, 0, 5]
             let b = Sudoku.bit

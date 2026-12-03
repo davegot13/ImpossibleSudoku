@@ -3,22 +3,26 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var store: GameStore
     @AppStorage(SettingsKey.seenHowTo) var seenHowTo = false
+    @AppStorage(SettingsKey.autoFillIntroSeen) var autoFillIntroSeen = false
     @State var pendingTier: Tier?
     @State var confirmEnd = false
     @State var markIn = false
+    @State var autoFillIntro = false
     @Environment(\.horizontalSizeClass) var hSize
 
     var body: some View {
         GeometryReader { geo in
             let wide = geo.size.width >= 760 && geo.size.width > geo.size.height
+            // iPad sized: wider columns and one step up in type, so Home is not a phone column on a 13 inch screen.
+            let big = min(geo.size.width, geo.size.height) >= 760
             let fold = Fold.region(in: geo).flatMap { $0.height >= $0.width ? $0 : nil }
             ScrollView {
                 if wide, let fold {
                     // Partly open like a book: one column on each half, nothing across the fold.
                     HStack(alignment: .top, spacing: 0) {
                         VStack(alignment: .leading, spacing: 0) {
-                            brandHeader
-                            tagline
+                            brandHeader(big: false)
+                            tagline(big: false)
                             if store.bankLoaded {
                                 if let run = store.run {
                                     ResumeCard(run: run, onEnd: { confirmEnd = true }).padding(.top, 24)
@@ -31,7 +35,7 @@ struct HomeView: View {
                         .frame(width: fold.minX)
                         Color.clear.frame(width: fold.width)
                         VStack(alignment: .leading, spacing: 0) {
-                            if store.bankLoaded { tierList.padding(.top, 20) }
+                            if store.bankLoaded { tierList(big: false).padding(.top, 20) }
                         }
                         .frame(maxWidth: 460)
                         .padding(.horizontal, 24)
@@ -43,48 +47,52 @@ struct HomeView: View {
                     // Landscape on iPad and the iPhone Duo inner display: brand on the left, tiers on the right.
                     HStack(alignment: .top, spacing: 40) {
                         VStack(alignment: .leading, spacing: 0) {
-                            brandHeader
-                            tagline
+                            // The gear moves to the corner of the screen here; in this column it would sit dead center.
+                            brandHeader(big: big, gear: false)
+                            tagline(big: big)
                             if store.bankLoaded {
                                 if let run = store.run {
-                                    ResumeCard(run: run, onEnd: { confirmEnd = true }).padding(.top, 24)
+                                    ResumeCard(run: run, big: big, onEnd: { confirmEnd = true }).padding(.top, 24)
                                 }
                                 howToRow.padding(.top, 24)
                             }
                         }
-                        .frame(maxWidth: 420)
+                        .frame(maxWidth: big ? 480 : 420)
                         VStack(alignment: .leading, spacing: 0) {
                             if store.bankLoaded {
-                                tierList.padding(.top, 20)
+                                tierList(big: big).padding(.top, 20)
                             } else {
-                                ProgressView().tint(.white).frame(maxWidth: .infinity).padding(40)
+                                ProgressView().tint(Palette.onGround).frame(maxWidth: .infinity).padding(40)
                             }
                         }
-                        .frame(maxWidth: 460)
+                        .frame(maxWidth: big ? 560 : 460)
                     }
                     .padding(.horizontal, 32)
                     .padding(.bottom, 32)
-                    .frame(maxWidth: 1000)
+                    .frame(maxWidth: big ? 1168 : 1000)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: geo.size.height, alignment: .center)
+                    .overlay(alignment: .topTrailing) { settingsButton.padding(.top, 20).padding(.trailing, 24) }
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        brandHeader
-                        tagline
+                        brandHeader(big: big)
+                        tagline(big: big)
                         if !store.bankLoaded {
-                            ProgressView().tint(.white).frame(maxWidth: .infinity).padding(40)
+                            ProgressView().tint(Palette.onGround).frame(maxWidth: .infinity).padding(40)
                         } else {
                             if let run = store.run {
-                                ResumeCard(run: run, onEnd: { confirmEnd = true })
+                                ResumeCard(run: run, big: big, onEnd: { confirmEnd = true })
                                     .padding(.top, 24)
                             }
-                            tierList.padding(.top, 28)
-                            howToRow.padding(.top, 24)
+                            tierList(big: big).padding(.top, 28)
+                            // On a phone the three tiers and a run in progress fill the screen. How to play is one tap away
+                            // in Settings and in the pause menu, and opens by itself before the first run.
+                            if hSize == .regular { howToRow.padding(.top, 24) }
                         }
                     }
                     .padding(.horizontal, hSize == .regular ? 32 : 16)
-                    .padding(.bottom, 40)
-                    .frame(maxWidth: 560)
+                    .padding(.bottom, hSize == .regular ? 40 : 24)
+                    .frame(maxWidth: big ? 720 : 560)
                     .frame(maxWidth: .infinity)
                     // Big portrait screens (iPad): sit in the middle instead of leaving the lower half empty.
                     .frame(minHeight: hSize == .regular ? geo.size.height : 0, alignment: .center)
@@ -105,17 +113,32 @@ struct HomeView: View {
         } message: {
             Text(endRunMessage(store.run))
         }
+        // Players who learned the game before Auto fill existed are told once, before a cell fills itself on them.
+        .alert("New: Auto fill", isPresented: $autoFillIntro) {
+            Button("OK") { autoFillIntroSeen = true }
+            Button("Turn it off") { autoFillIntroSeen = true; store.autoFill = false }
+        } message: {
+            Text("A cell now fills itself when one note is left and you have ruled out every other possible digit. It scores like a digit you place, and a wrong last note costs a heart. The switch is in Settings.")
+        }
+        .onAppear {
+            guard seenHowTo, !autoFillIntroSeen, store.autoFill, !store.showHowTo else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                // Not on Home any more, or busy with something else: it is said the next time Home shows.
+                guard store.screen == .home, !store.showSettings, !store.showHowTo, pendingTier == nil, !confirmEnd else { return }
+                autoFillIntro = true
+            }
+        }
     }
 
-    private var brandHeader: some View {
+    private func brandHeader(big: Bool, gear: Bool = true) -> some View {
         HStack(alignment: .top) {
-            HStack(alignment: .center, spacing: 14) {
-                MarkView(size: 56, coral: [1, 5, 6], animateIn: true)
-                VStack(alignment: .leading, spacing: -8) {
+            HStack(alignment: .center, spacing: big ? 18 : 14) {
+                MarkView(size: big ? 76 : 56, coral: [1, 5, 6], animateIn: !store.showSettings)
+                VStack(alignment: .leading, spacing: big ? -10 : -8) {
                     Text("IMPOSSIBLE").foregroundStyle(Palette.onGround)
-                    Text("SUDOKU").foregroundStyle(Palette.coral)
+                    Text("SUDOKU").foregroundStyle(Palette.accent)
                 }
-                .font(Typo.wordmark)
+                .font(big ? Typo.wordmarkBig : Typo.wordmark)
                 .tracking(-1)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -123,29 +146,33 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
-            Button { store.showSettings = true } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Palette.onGround)
-                    .frame(width: 44, height: 44)
-                    .background(Palette.surface, in: Circle())
-                    .overlay(Circle().strokeBorder(Palette.hairline))
-            }
-            .buttonStyle(.plain)
-            .hoverEffect(.highlight)
-            .accessibilityLabel("Settings")
+            if gear { settingsButton }
         }
         .padding(.top, 20)
     }
 
-    private var tagline: some View {
+    private var settingsButton: some View {
+        Button { store.showSettings = true } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Palette.onGround)
+                .frame(width: 44, height: 44)
+                .background(Palette.surface, in: Circle())
+                .overlay(Circle().strokeBorder(Palette.hairline))
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .accessibilityLabel("Settings")
+    }
+
+    private func tagline(big: Bool) -> some View {
         Text("Only the hardest puzzles. Rated 4.0 and up.")
-            .font(Typo.body)
+            .font(big ? Typo.r(.title3, .regular) : Typo.body)
             .foregroundStyle(Palette.onGround2)
             .padding(.top, 14)
     }
 
-    private var tierList: some View {
+    private func tierList(big: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Choose a tier").eyebrowStyle()
                 .padding(.bottom, 10)
@@ -153,7 +180,7 @@ struct HomeView: View {
             VStack(spacing: 12) {
                 ForEach(Tier.allCases) { tier in
                     Button { tapTier(tier) } label: {
-                        TierCard(tier: tier, best: store.best(tier), count: store.bank[tier]?.count ?? 0, locked: Edition.isLocked(tier))
+                        TierCard(tier: tier, best: store.best(tier), count: store.bank[tier]?.count ?? 0, locked: Edition.isLocked(tier), big: big)
                     }
                     .buttonStyle(CardPressStyle())
                     .hoverEffect(.lift)
@@ -165,7 +192,7 @@ struct HomeView: View {
     private var howToRow: some View {
         Button { store.showHowTo = true } label: {
             HStack(spacing: 12) {
-                Image(systemName: "questionmark.circle.fill").font(.system(size: 20))
+                Image(systemName: "questionmark.circle").font(.system(size: 20))
                 Text("How to play").font(Typo.headline)
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.onGround3)
@@ -222,7 +249,7 @@ struct MarkView: View {
                     ForEach(0..<3, id: \.self) { c in
                         let k = r * 3 + c
                         RoundedRectangle(cornerRadius: tile * 0.22, style: .continuous)
-                            .fill(coral.contains(k) ? Palette.coral : Palette.markTile)
+                            .fill(coral.contains(k) ? Palette.accent : Palette.markTile)
                             .frame(width: tile, height: tile)
                             .scaleEffect(shown || !animateIn || reduceMotion ? 1 : 0.4)
                             .opacity(shown || !animateIn ? 1 : 0)
@@ -242,47 +269,45 @@ struct TierCard: View {
     let best: Best
     let count: Int
     var locked = false
+    /// iPad sized screens: one step up in type.
+    var big = false
 
     private var stats: [String] {
         var s: [String] = []
         if best.run > 0 { s.append("Best \(best.run.formatted())") }
         if best.fastest > 0 { s.append("Fastest \(formatTime(Double(best.fastest)))") }
-        if best.solved > 0 { s.append("\(best.solved) solved") }
-        if best.combo > 1 { s.append("Combo ×\(best.combo)") }
+        if best.solved > 0 { s.append("\(best.solved) of \(count.formatted()) solved") }
+        // The longest run of cells from one move. (The old "Combo ×5" read ×5 for everyone.)
+        if best.chain > 1 { s.append("Chain \(best.chain)") }
         return s
     }
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            MarkView(size: 40, coral: tierCells)
+            MarkView(size: big ? 52 : 40, coral: tierCells)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(tier.name).font(Typo.title2).foregroundStyle(Palette.onGround)
+                    Text(tier.name).font(big ? Typo.title : Typo.title2).foregroundStyle(Palette.onGround)
                     Text(tier.range)
-                        .font(Typo.footnote.weight(.semibold))
+                        .font((big ? Typo.callout : Typo.footnote).weight(.semibold))
                         .foregroundStyle(Palette.gold)
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Palette.gold.opacity(0.10), in: Capsule())
                 }
-                Text(tier.blurb).font(Typo.callout).foregroundStyle(Palette.onGround2).lineLimit(2)
+                Text(tier.blurb).font(big ? Typo.body : Typo.callout).foregroundStyle(Palette.onGround2).lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Rectangle().fill(Palette.hairline).frame(height: 1).padding(.vertical, 4)
                 Text(locked ? "\(count.formatted()) puzzles in the full app" : stats.isEmpty ? "\(count.formatted()) puzzles · Not played yet" : stats.joined(separator: " · "))
-                    .font(Typo.footnote).monospacedDigit()
+                    .font(big ? Typo.callout : Typo.footnote).monospacedDigit()
                     .foregroundStyle(Palette.onGround2)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
             Image(systemName: locked ? "lock.fill" : "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.onGround3)
         }
-        .padding(16)
+        .padding(big ? 22 : 16)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).strokeBorder(Palette.hairline))
-        .overlay {
-            if tier == .nightmare {
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).fill(Palette.coral.opacity(0.06)).allowsHitTesting(false)
-            }
-        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(tier.name), rated \(tier.range)")
         .accessibilityValue(locked ? "In the full app" : stats.isEmpty ? "Not played yet" : stats.joined(separator: ", "))
@@ -297,40 +322,44 @@ struct TierCard: View {
 struct ResumeCard: View {
     @EnvironmentObject var store: GameStore
     let run: RunState
+    var big = false
     let onEnd: () -> Void
 
     var body: some View {
         HStack(spacing: 14) {
-            MiniBoardView(game: run.game, size: 72)
+            MiniBoardView(game: run.game, size: big ? 104 : 72)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Continue run").eyebrowStyle(Color.white)
-                Text("\(run.tier.name) · Puzzle \(run.solved + 1)").font(Typo.headline).foregroundStyle(.white)
+                Text("Continue run").eyebrowStyle(Palette.onAction)
+                Text("\(run.tier.name) · Puzzle \(run.solved + 1)").font(Typo.headline).foregroundStyle(Palette.onAction)
                 HStack(spacing: 8) {
-                    Text(run.score, format: .number).monospacedDigit()
+                    Text(run.score, format: .number).monospacedDigit().layoutPriority(1)
                     HStack(spacing: 2) {
                         ForEach(0..<Rules.hearts, id: \.self) { k in
                             Image(systemName: k < run.hearts ? "heart.fill" : "heart").font(.system(size: 11, weight: .bold))
                         }
                     }
-                    Text(formatTime(run.game.elapsed)).monospacedDigit()
+                    .fixedSize()
+                    // A run of hours has a long clock. On a narrow screen it shrinks before it would wrap.
+                    Text(formatTime(run.game.elapsed)).monospacedDigit().minimumScaleFactor(0.7)
                 }
+                .lineLimit(1)
                 .font(Typo.footnote)
-                .foregroundStyle(Color.white)
+                .foregroundStyle(Palette.onAction)
             }
             Spacer(minLength: 4)
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
                 Image(systemName: "play.fill")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Palette.action)
                     .frame(width: 44, height: 44)
-                    .background(Color.white, in: Circle())
+                    .background(Palette.onAction, in: Circle())
                 Menu {
                     Button("End run", systemImage: "flag.checkered", role: .destructive) { onEnd() }
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 30)
+                        .foregroundStyle(Palette.onAction)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("More")
@@ -338,7 +367,7 @@ struct ResumeCard: View {
         }
         .padding(16)
         .background(Palette.action, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).strokeBorder(Color.white.opacity(0.15)))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).strokeBorder(Palette.onAction.opacity(0.15)))
         .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius))
         .onTapGesture { withAnimation(Motion.settle) { store.resumeRun() } }
         .accessibilityElement(children: .ignore)

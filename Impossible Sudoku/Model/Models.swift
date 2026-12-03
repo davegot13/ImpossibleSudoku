@@ -7,7 +7,7 @@ enum Tier: String, Codable, CaseIterable, Identifiable {
         switch self { case .hard: "Hard"; case .expert: "Expert"; case .nightmare: "Nightmare" }
     }
     var range: String {
-        switch self { case .hard: "4.0–4.4"; case .expert: "4.5–4.9"; case .nightmare: "5.0+" }
+        switch self { case .hard: "4.0 to 4.4"; case .expert: "4.5 to 4.9"; case .nightmare: "5.0 and up" }
     }
     /// Number of coral cells in the tier glyph.
     var level: Int {
@@ -15,9 +15,9 @@ enum Tier: String, Codable, CaseIterable, Identifiable {
     }
     var blurb: String {
         switch self {
-        case .hard: "X-Wings, XY-Wings, W-Wings, unique rectangles."
-        case .expert: "Swordfish, jellyfish and single-digit chains."
-        case .nightmare: "XY-chains and puzzles that go beyond them."
+        case .hard: "W-Wings, XY-Wings and the odd unique rectangle or X-Wing."
+        case .expert: "Skyscrapers, kites and longer chains. The odd swordfish."
+        case .nightmare: "XY-Chains. Half of these go past what hints can explain."
         }
     }
 }
@@ -41,6 +41,9 @@ struct GameState: Codable {
     var vals: [Int]
     var notes: [Int]
     var cross: [Int]
+    /// Per cell, the digits the player noted and then removed by hand. With the crossed-out notes they are
+    /// the digits the player has ruled out, which is what lets a cell with one note left fill itself.
+    var gone: [Int] = Array(repeating: 0, count: 81)
     var elapsed: Double = 0
     var mistakes = 0
     var hints = 0
@@ -58,7 +61,7 @@ struct GameState: Codable {
 }
 
 extension GameState {
-    enum CodingKeys: String, CodingKey { case index, puzzle, rating, tech, vals, notes, cross, elapsed, mistakes, hints, combo, lastAt, points, penalties, reveals, undo }
+    enum CodingKeys: String, CodingKey { case index, puzzle, rating, tech, vals, notes, cross, gone, elapsed, mistakes, hints, combo, lastAt, points, penalties, reveals, undo }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let blank = [Int](repeating: 0, count: 81)
@@ -69,6 +72,8 @@ extension GameState {
         vals = try c.decodeIfPresent([Int].self, forKey: .vals) ?? Sudoku.parse(puzzle)
         notes = try c.decodeIfPresent([Int].self, forKey: .notes) ?? blank
         cross = try c.decodeIfPresent([Int].self, forKey: .cross) ?? blank
+        let g = (try? c.decodeIfPresent([Int].self, forKey: .gone)) ?? blank
+        gone = g.count == 81 ? g : blank
         elapsed = try c.decodeIfPresent(Double.self, forKey: .elapsed) ?? 0
         mistakes = try c.decodeIfPresent(Int.self, forKey: .mistakes) ?? 0
         hints = try c.decodeIfPresent(Int.self, forKey: .hints) ?? 0
@@ -94,6 +99,8 @@ struct RunState: Codable {
     var hearts = Rules.hearts
     var solved = 0
     var bestCombo = 1
+    /// Most cells filled by one action in this run: the digit placed plus every cell that filled itself after it.
+    var bestChain = 0
     var game: GameState
 }
 
@@ -110,6 +117,7 @@ struct Best: Codable {
     var fastest = 0
     var solved = 0
     var combo = 0
+    var chain = 0
 }
 
 struct SaveData: Codable {
@@ -134,13 +142,14 @@ extension SaveData {
 }
 
 extension Best {
-    enum CodingKeys: String, CodingKey { case run, fastest, solved, combo }
+    enum CodingKeys: String, CodingKey { case run, fastest, solved, combo, chain }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         run = try c.decodeIfPresent(Int.self, forKey: .run) ?? 0
         fastest = try c.decodeIfPresent(Int.self, forKey: .fastest) ?? 0
         solved = try c.decodeIfPresent(Int.self, forKey: .solved) ?? 0
         combo = try c.decodeIfPresent(Int.self, forKey: .combo) ?? 0
+        chain = try c.decodeIfPresent(Int.self, forKey: .chain) ?? 0
     }
 }
 
@@ -151,6 +160,46 @@ enum Rules {
     static let mistakeCost = 250
     static let hintCost = 300
     static let revealCost = 500
+    /// Points per minute under par, and for a solve with no wrong digits and no hints. Both are times the multiplier.
+    static let timeBonusPerMinute: Double = 400
+    static let cleanBonus: Double = 3000
+
+    // Auto fill
+    static let autoFillKey = "autoFill"
+    /// How long a cell that rests on the player's cross-outs shows its cue before it fills.
+    static let autoFillWait: Double = 0.8
+    /// The same wait with VoiceOver or Switch Control running.
+    static let autoFillWaitAssistive: Double = 3.0
+    /// When the k-th self-filled cell of a cascade appears (k from 1), in seconds after the action.
+    /// Early cells are easy to follow, a long cascade still lands inside a second and a half.
+    static func cascadeDelay(_ k: Int) -> Double { k <= 0 ? 0 : 1.5 * (1 - pow(0.9, Double(k))) }
+    /// The screen stays awake this long after the last touch, then the system's own timer takes over.
+    static let awakeFor: Double = 300
+    static let startNotesKey = "startNotes"
+
+    // Economy switches. Each is one owner decision; the rest of the code reads prices and bonuses through them.
+    /// Wrong digit, hint and reveal cost their base price times the multiplier, rounded to 10.
+    static let costsScale = true
+    /// The score stops at zero instead of going into debt.
+    static let scoreFloor = true
+    /// A puzzle solved with a hint earns no time bonus (it already earns no clean bonus).
+    static let hintForfeitsTimeBonus = true
+    /// Each reveal in one puzzle costs double the one before.
+    static let revealDoubles = true
+    /// New puzzles open with every possible digit noted, when the player has not chosen otherwise.
+    static let startNotesDefault = true
+
+    static func cost(_ base: Int, rating: Double) -> Int {
+        guard costsScale else { return base }
+        // Worked in tenths of a rating point, so a price that lands on a 5 rounds up
+        // whatever the rating's binary fraction does (250 at 4.1 is 280, not 270).
+        let tenths = max(10, Int((rating * 10).rounded()) - 30)
+        return (base * tenths + 50) / 100 * 10
+    }
+    static func revealPrice(rating: Double, reveals: Int) -> Int {
+        let base = cost(revealCost, rating: rating)
+        return revealDoubles ? base << min(max(0, reveals), 6) : base
+    }
 
     static func multiplier(_ rating: Double) -> Double { max(1, rating - 3) }
     /// Par time in seconds: 15 minutes at 4.0, plus 15 minutes per rating point.
@@ -165,6 +214,9 @@ struct HintInfo: Codable {
     var title: String
     var body: String
     var keyCells: Set<Int>
+
+    /// A hint for a single already names the cell and the digit, so there is nothing left to reveal.
+    var canReveal: Bool { kind == .stuck || (title != "Hidden Single" && title != "Naked Single") }
 }
 
 struct SolvedSummary {
@@ -185,6 +237,10 @@ struct SolvedSummary {
     var hearts: Int
     var runScore: Int
     var fastestPB: Bool
+    /// The best finished run in this tier, to show how far this run has to go. 0 when there is none.
+    var bestRun = 0
+    /// Why there is no time bonus when the solve was under par (a hint was used and hints forfeit it).
+    var timeBonusForfeit = false
 }
 
 struct RunOverSummary {
@@ -198,6 +254,11 @@ struct RunOverSummary {
     var newBest: Bool
     /// False when the player ended the run themselves.
     var outOfHearts = true
+    var bestChain = 0
+    /// The digit that took the last heart, where it went and what belonged there.
+    var lastWrong: (cell: Int, digit: Int, answer: Int)? = nil
+    /// The last heart went to a cell that filled itself from the player's notes.
+    var byAutoFill = false
 }
 
 enum Overlay {
@@ -213,6 +274,20 @@ enum GameEvent {
     case digitComplete(Int)
     case mistake(cell: Int, heartsLeft: Int)
     case hint, solved, newBest, runOver, pause
+    /// One cell that filled itself: the `index`-th of `count` in its cascade, drawn `delay` seconds after the action.
+    case autoFilled(cell: Int, digit: Int, index: Int, count: Int, combo: Int, delay: Double)
+    /// A whole cascade, for one announcement: `typed` is the points of the digit the player placed, if any.
+    case cascade(cells: Int, points: Int, combo: Int, typed: Int?, first: (cell: Int, digit: Int))
+    /// A cell filled itself from a wrong note.
+    case wrongFill(cell: Int, digit: Int, heartsLeft: Int)
+    /// Cells are showing the cue and will fill after the wait.
+    case armed(cells: [Int], digit: Int)
+    /// The player stopped a cell that was about to fill.
+    case stopped
+    /// The last digit of a puzzle went in.
+    case boardComplete
+    /// The combo ran out. `from` is the multiplier that was lost.
+    case comboLost(from: Int)
 }
 
 /// A wrong digit shown briefly in its cell.
@@ -222,16 +297,16 @@ struct WrongEntry: Equatable {
     let token: Int
 }
 
-/// Rows, columns and boxes completed by the last placement.
+/// Rows, columns and boxes completed by the last action.
 struct UnitFlash: Equatable {
     let cells: Set<Int>
     let origin: Int
     let token: Int
 }
 
-/// All nine of a digit placed.
+/// All nine of one or more digits placed.
 struct DigitPulse: Equatable {
-    let digit: Int
+    let digits: Set<Int>
     let token: Int
 }
 
@@ -242,6 +317,30 @@ struct ScorePop: Identifiable {
     let text: String
     var combo: Int = 1
     var kind: Kind = .points
+    /// Seconds before the chip shows, and how long it stays.
+    var delay: Double = 0
+    var life: Double = 0.95
+    /// A second, quieter label, such as the number of cells in a cascade.
+    var detail: String? = nil
+}
+
+/// The drawing schedule of the last action: which cells filled themselves, and when each one appears.
+/// The board is already final; this only staggers what the eye sees.
+struct FillWave: Equatable {
+    var token = 0
+    var delays: [Int: Double] = [:]
+}
+
+/// The wait before armed cells fill. The cue animates over `duration` each time `token` changes.
+struct ArmWait: Equatable {
+    var token = 0
+    var duration: Double = 0
+}
+
+/// Shown once, the first time a cell fills itself from a wrong note.
+struct AutoFillNotice: Equatable {
+    let cell: Int
+    let digit: Int
 }
 
 func formatTime(_ seconds: Double) -> String {
@@ -251,7 +350,7 @@ func formatTime(_ seconds: Double) -> String {
 }
 
 extension RunState {
-    enum CodingKeys: String, CodingKey { case tier, score, hearts, solved, bestCombo, game }
+    enum CodingKeys: String, CodingKey { case tier, score, hearts, solved, bestCombo, bestChain, game }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         tier = try c.decode(Tier.self, forKey: .tier)
@@ -259,6 +358,7 @@ extension RunState {
         hearts = try c.decodeIfPresent(Int.self, forKey: .hearts) ?? Rules.hearts
         solved = try c.decodeIfPresent(Int.self, forKey: .solved) ?? 0
         bestCombo = try c.decodeIfPresent(Int.self, forKey: .bestCombo) ?? 1
+        bestChain = try c.decodeIfPresent(Int.self, forKey: .bestChain) ?? 0
         game = try c.decode(GameState.self, forKey: .game)
     }
 }

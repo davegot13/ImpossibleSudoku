@@ -5,9 +5,9 @@ import SwiftUI
 /// Three families:
 /// - phone: compact width (every iPhone, the iPhone Duo outer display, narrow iPad windows);
 /// - roomy portrait: regular width and height in portrait (iPad, iPhone Duo inner display held upright);
-/// - roomy landscape: board beside a control panel (iPad, iPhone Duo inner display held sideways).
-///   When the height is short (the Duo inner display is 626 to 669 points tall in landscape),
-///   the header moves into the panel so the board can use the full height.
+/// - roomy landscape: the board takes the full height, with the scoreboard and a 3x3 pad in a column beside it
+///   (iPad, iPhone Duo inner display held sideways).
+/// Sizes come in three steps by the short side: phone (under 560), roomy (560 to 759), big (760 and up, iPad sized).
 struct GameLayout {
     let size: CGSize
     /// Regular width and height: iPad, or the iPhone Duo inner display.
@@ -16,10 +16,20 @@ struct GameLayout {
     var keyOverride: CGFloat? = nil
 
     var isPad: Bool { roomy }
-    var landscape: Bool { roomy && size.width >= 700 && size.width > size.height * 1.05 }
-    var sideHeader: Bool { landscape && size.height < 760 }
-    /// Roomy but not iPad sized, like the iPhone Duo inner display in portrait.
-    var snug: Bool { roomy && size.height < 1000 }
+    /// iPad sized. The chrome steps up so it holds its own beside a 59 point board digit.
+    var big: Bool {
+        guard min(size.width, size.height) >= 760 else { return false }
+        if size.width > size.height * 1.05 { return true }                 // landscape: the board has the full height
+        // Upright: only where the taller header and controls (136 + 172 + 28) still leave the board most of its column.
+        // A near-square iPad window keeps the smaller chrome and a bigger board.
+        return size.height - 336 >= min(size.width - 64, 900) * 0.85
+    }
+    /// Wider than tall, with room for a board beside a column.
+    private var wideShape: Bool { roomy && size.width >= 700 && size.width > size.height * 1.05 }
+    /// The side by side layout, where the scoreboard and a pad with usable keys fit the height of the board.
+    var landscape: Bool { wideShape && landscapeBoard >= sideHeaderH + 16 + toolH + toolGap + 3 * 60 + 2 * panelSpacing }
+    /// Roomy but not iPad sized, like the iPhone Duo inner display.
+    var snug: Bool { roomy && !big }
 
     /// Short phone screens use a one-row header. A screen whose board is held back by its width,
     /// like the iPhone Duo outer display, keeps the regular header because the height is there.
@@ -29,12 +39,12 @@ struct GameLayout {
         return regularBoard < (size.width - 2 * (size.width < 390 ? 8 : 12)) * 0.92
     }
     var tall: Bool { !roomy && size.height >= 760 }
-    var margin: CGFloat { roomy ? (sideHeader || size.width < 720 ? 16 : 32) : (size.width < 390 ? 8 : 12) }
+    var margin: CGFloat { roomy ? (wideShape || size.width < 720 ? 16 : 32) : (size.width < 390 ? 8 : 12) }
     var gutter: CGFloat { roomy ? 5 : 3 }
-    var outerRadius: CGFloat { roomy ? 18 : 14 }
-    var headerH: CGFloat { compact ? 56 : (roomy && !snug ? 120 : 108) }
-    var toolH: CGFloat { roomy ? (snug ? 56 : 60) : compact ? 46 : tall ? 56 : 52 }
-    var baseKeyH: CGFloat { roomy ? (snug ? 68 : 80) : compact ? 54 : tall ? 64 : 60 }
+    var outerRadius: CGFloat { roomy ? 18 : 10 }
+    var headerH: CGFloat { compact ? 56 : big ? 136 : 108 }
+    var toolH: CGFloat { big ? 68 : roomy ? 56 : compact ? 46 : tall ? 56 : 52 }
+    var baseKeyH: CGFloat { big ? 96 : roomy ? 68 : compact ? 54 : tall ? 64 : 60 }
     /// Keys grow into spare height on tall phones instead of leaving a gap above the tools.
     var keyBonus: CGFloat {
         guard !roomy else { return 0 }
@@ -47,10 +57,12 @@ struct GameLayout {
         return baseKeyH + keyBonus
     }
     var keySpacing: CGFloat { roomy ? 8 : compact ? 4 : 5 }
-    var padDigit: CGFloat { roomy ? (snug ? 32 : 36) : compact ? 26 : tall ? 31 : 29 }
+    var padDigit: CGFloat { big ? 46 : roomy ? 32 : compact ? 26 : tall ? 34 : 29 }
+    /// Digit size on the keys of a 3x3 pad.
+    var panelDigit: CGFloat { big ? 42 : 36 }
     var toolGap: CGFloat { compact ? 6 : tall ? 10 : 8 }
     var controlsH: CGFloat { toolH + toolGap + keyH }
-    var column: CGFloat { roomy ? min(size.width - 2 * margin, 860) : size.width - 2 * margin }
+    var column: CGFloat { roomy ? min(size.width - 2 * margin, 900) : size.width - 2 * margin }
 
     private var basePortraitBoard: CGFloat {
         max(220, min(column, size.height - headerH - (toolH + toolGap + baseKeyH) - 28, roomy ? 900 : 620))
@@ -59,33 +71,29 @@ struct GameLayout {
         max(220, min(column, size.height - headerH - controlsH - 28, roomy ? 900 : 620))
     }
 
-    // Landscape: board plus a side panel with a 3x3 pad.
-    var panelGap: CGFloat { sideHeader ? 24 : 32 }
+    // Landscape: board plus a side column with the scoreboard on top and a 3x3 pad at the bottom.
+    var panelGap: CGFloat { 24 }
     private var sideAvail: CGFloat { size.width - 2 * margin - panelGap }
-    private var sideBoard: CGFloat { max(260, min(size.height - 24, sideAvail - 264, 900)) }
-    var panelW: CGFloat {
-        if sideHeader { return min(400, sideAvail - sideBoard) }
-        return min(max(size.width * 0.30, 320), 400)
-    }
-    /// Header height inside the side panel.
-    var sideHeaderH: CGFloat { 148 }
+    var landscapeBoard: CGFloat { max(260, min(size.height - 24, sideAvail - 264, 900)) }
+    var panelW: CGFloat { min(400, sideAvail - landscapeBoard) }
+    /// Header height inside the side column.
+    var sideHeaderH: CGFloat { big ? 168 : 148 }
     var panelSpacing: CGFloat { 10 }
+    /// Key height in the 3x3 pad. Keys may be wider than tall, never taller than 100.
     var panelKey: CGFloat {
         if let k = keyOverride { return k }
         let byWidth = (panelW - 2 * panelSpacing) / 3
-        guard sideHeader else { return byWidth }
-        let byHeight = (sideBoard - sideHeaderH - 16 - toolH - toolGap - 2 * panelSpacing) / 3
-        return max(52, min(byWidth, byHeight))
+        let byHeight = (landscapeBoard - sideHeaderH - 16 - toolH - toolGap - 2 * panelSpacing) / 3
+        return max(52, min(byWidth, byHeight, 100))
     }
-    var landscapeBoard: CGFloat {
-        if sideHeader { return sideBoard }
-        return max(260, min(size.height - headerH - 48, size.width - 64 - 32 - panelW, 900))
-    }
+    /// A hint card needs about this much height to sit in a column without covering the pad.
+    static let hintSlotMin: CGFloat = 200
 }
 
 struct GameView: View {
     @EnvironmentObject var store: GameStore
     @AppStorage(SettingsKey.controlsLeading) var controlsLeading = false
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @FocusState var keyboardFocused: Bool
 
     var body: some View {
@@ -95,7 +103,7 @@ struct GameView: View {
                 if L.roomy, let fold = Fold.region(in: geo) {
                     foldLayout(run, L, fold)
                 } else if L.landscape {
-                    landscape(run, L)
+                    sideLandscape(run, L)
                 } else {
                     portrait(run, L)
                 }
@@ -109,7 +117,7 @@ struct GameView: View {
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in handleKey(press) }
         .accessibilityElement(children: .contain)
-        .onAppear { keyboardFocused = true }
+        .onAppear { if !store.showSettings && !store.showHowTo { keyboardFocused = true } }
         .onChange(of: store.overlay == nil) { _, clear in if clear { keyboardFocused = true } }
         .onChange(of: store.showSettings || store.showHowTo) { _, open in if !open { keyboardFocused = true } }
         .accessibilityAction(.magicTap) { store.toggleNotes() }
@@ -124,15 +132,18 @@ struct GameView: View {
         // The hint card may rise from the controls into the gap under the board, stopping just short of the board.
         let gapBelowBoard = max(10, slack + 4 - max(6, slack * 0.5))
         let hintRoom = L.controlsH + gapBelowBoard - 6
-        // Short phones (iPhone SE, the Duo's outer screen) leave the card room for about one line of text.
-        // While the card is open there, the header folds to its one-row form and the board moves up,
-        // which hands the card the 52 points the second header row was using.
-        let foldHeader = store.hintCardOpen && store.hint != nil && !L.compact && !L.roomy && hintRoom < 200
+        // Short screens (iPhone SE, the Duo's outer screen, the Duo's inner screen held upright) leave the card
+        // room for about one line of text. There the header folds to its one-row form and the board moves up,
+        // which hands the card the 52 points the second header row was using. The fold lasts as long as the hint
+        // does, so the board moves once when a hint is bought and once when it is used, never under a finger in between.
+        let foldHeader = store.hint != nil && !L.compact && !L.big && hintRoom < GameLayout.hintSlotMin
         let headerH: CGFloat = foldHeader ? 56 : L.headerH
         return VStack(spacing: 0) {
-            GameHeader(run: run, compact: L.compact || foldHeader, isPad: L.isPad)
+            // Big screens keep the scoreboard next to the board instead of leaving it alone at the top edge.
+            if L.roomy { Spacer(minLength: 0).frame(maxHeight: max(0, slack * 0.5 - 16)) }
+            GameHeader(run: run, compact: L.compact || foldHeader, isPad: L.isPad, big: L.big)
                 .frame(width: board, height: headerH)
-            Spacer(minLength: 6).frame(maxHeight: max(6, slack * 0.5))
+            Spacer(minLength: 6).frame(maxHeight: L.roomy ? min(16, max(6, slack * 0.5)) : max(6, slack * 0.5))
             BoardView(game: run.game, side: board, gutter: L.gutter, outerRadius: L.outerRadius)
                 .frame(width: board, height: board)
             Spacer(minLength: 10)
@@ -141,46 +152,22 @@ struct GameView: View {
                 .padding(.bottom, 4)
         }
         .frame(maxWidth: .infinity)
-        .animation(Motion.sheet, value: foldHeader)
+        .animation(Motion.pick(Motion.sheet, reduceMotion), value: foldHeader)
     }
 
-    @ViewBuilder
-    private func landscape(_ run: RunState, _ L: GameLayout) -> some View {
-        if L.sideHeader { sideLandscape(run, L) } else { padLandscape(run, L) }
-    }
-
-    /// Tall landscape (iPad): header across the top, board beside the panel.
-    private func padLandscape(_ run: RunState, _ L: GameLayout) -> some View {
-        let board = L.landscapeBoard
-        let total = board + L.panelGap + L.panelW
-        let panel = ControlsView(layout: L, padColumns: 3)
-            .frame(width: L.panelW, height: L.toolH + L.toolGap + 3 * L.panelKey + 2 * L.panelSpacing)
-        return VStack(spacing: 16) {
-            GameHeader(run: run, compact: false, isPad: true)
-                .frame(width: total, height: L.headerH)
-            HStack(spacing: L.panelGap) {
-                if controlsLeading { panel }
-                BoardView(game: run.game, side: board, gutter: L.gutter, outerRadius: L.outerRadius)
-                    .frame(width: board, height: board)
-                if !controlsLeading { panel }
-            }
-            .frame(width: total)
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 8)
-    }
-
-    /// Short landscape (iPhone Duo inner display): the board takes the full height and
-    /// the header sits at the top of the side panel.
+    /// Landscape (iPad, iPhone Duo inner display): the board takes the full height. The column beside it holds the
+    /// scoreboard at the top and the pad at the bottom. Where the column has room between them, the hint card
+    /// goes there and the pad stays in use; otherwise the card sits over the pad.
     private func sideLandscape(_ run: RunState, _ L: GameLayout) -> some View {
         let board = L.landscapeBoard
         let controlsH = L.toolH + L.toolGap + 3 * L.panelKey + 2 * L.panelSpacing
+        // The slot is padded by 12 above and below, so that comes off what the card gets.
+        let beside = board - L.sideHeaderH - controlsH - 24 >= GameLayout.hintSlotMin
         let panel = VStack(spacing: 0) {
-            GameHeader(run: run, compact: false, isPad: true, stacked: true)
+            GameHeader(run: run, compact: false, isPad: true, big: L.big, stacked: true)
                 .frame(height: L.sideHeaderH, alignment: .top)
-            Spacer(minLength: 16)
-            ControlsView(layout: L, padColumns: 3)
+            if beside { HintSlot().padding(.vertical, 12) } else { Spacer(minLength: 16) }
+            ControlsView(layout: L, padColumns: 3, cardOverPad: !beside)
                 .frame(height: controlsH)
         }
         .frame(width: L.panelW, height: board)
@@ -207,14 +194,16 @@ struct GameView: View {
             let panelW = max(220, min(400, panelSide - 2 * m))
             let LL = foldLayoutModel(L, padWidth: panelW, padHeight: h - 24 - L.sideHeaderH - 16)
             let controlsH = L.toolH + L.toolGap + 3 * LL.panelKey + 2 * L.panelSpacing
+            let panelH = min(h - 24, max(board, L.sideHeaderH + 16 + controlsH))
+            let beside = panelH - L.sideHeaderH - controlsH - 24 >= GameLayout.hintSlotMin
             let panel = VStack(spacing: 0) {
-                GameHeader(run: run, compact: false, isPad: true, stacked: true)
+                GameHeader(run: run, compact: false, isPad: true, big: L.big, stacked: true)
                     .frame(height: L.sideHeaderH, alignment: .top)
-                Spacer(minLength: 16)
-                ControlsView(layout: LL, padColumns: 3)
+                if beside { HintSlot().padding(.vertical, 12) } else { Spacer(minLength: 16) }
+                ControlsView(layout: LL, padColumns: 3, cardOverPad: !beside)
                     .frame(height: controlsH)
             }
-            .frame(width: panelW, height: min(h - 24, max(board, L.sideHeaderH + 16 + controlsH)))
+            .frame(width: panelW, height: panelH)
             let boardView = BoardView(game: run.game, side: board, gutter: L.gutter, outerRadius: L.outerRadius)
                 .frame(width: board, height: board)
             HStack(spacing: 0) {
@@ -229,9 +218,12 @@ struct GameView: View {
             let topH = max(0, fold.minY), bottomH = max(0, h - fold.maxY)
             let column = min(L.column, 680)
             let board = max(220, min(column, topH - 24, 760))
-            let padW = min(340, (column - 24) * 0.52)
+            // The upper half caps the board near 39 point cells, so the pad stays modest too
+            // and the room it gives up goes to the hint card, under the scoreboard.
+            let padW = min(272, (column - 24) * 0.52)
             let LL = foldLayoutModel(L, padWidth: padW, padHeight: bottomH - 24)
             let controlsH = L.toolH + L.toolGap + 3 * LL.panelKey + 2 * L.panelSpacing
+            let slotRoom = bottomH - 24 - L.sideHeaderH - 12 >= 160
             VStack(spacing: 0) {
                 BoardView(game: run.game, side: board, gutter: L.gutter, outerRadius: L.outerRadius)
                     .frame(width: board, height: board)
@@ -239,9 +231,13 @@ struct GameView: View {
                     .frame(height: topH)
                 Color.clear.frame(height: fold.height)
                 HStack(alignment: .top, spacing: 24) {
-                    GameHeader(run: run, compact: false, isPad: true, stacked: true)
-                        .frame(maxWidth: .infinity, alignment: .top)
-                    ControlsView(layout: LL, padColumns: 3)
+                    VStack(spacing: 12) {
+                        GameHeader(run: run, compact: false, isPad: true, big: L.big, stacked: true)
+                            .frame(height: L.sideHeaderH, alignment: .top)
+                        if slotRoom { HintSlot() }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: max(L.sideHeaderH, bottomH - 24), alignment: .top)
+                    ControlsView(layout: LL, padColumns: 3, cardOverPad: !slotRoom)
                         .frame(width: padW, height: controlsH)
                 }
                 .frame(width: column)
@@ -257,7 +253,7 @@ struct GameView: View {
         var LL = L
         let byWidth = (padWidth - 2 * L.panelSpacing) / 3
         let byHeight = (padHeight - L.toolH - L.toolGap - 2 * L.panelSpacing) / 3
-        LL.keyOverride = max(52, min(byWidth, byHeight, 120))
+        LL.keyOverride = max(52, min(byWidth, byHeight, 84))
         return LL
     }
 
@@ -300,8 +296,12 @@ struct GameHeader: View {
     let run: RunState
     let compact: Bool
     let isPad: Bool
-    /// Narrow column variant for the side panel in short landscape.
+    /// iPad sized screens: one step up in type.
+    var big = false
+    /// Narrow column variant for the side column in landscape.
     var stacked = false
+
+    private var tierLine: String { "Puzzle \(puzzleNumber) · rated \(String(format: "%.1f", run.game.rating))" }
 
     /// During a summary the frozen run already counts the solved puzzle.
     private var puzzleNumber: Int {
@@ -314,9 +314,8 @@ struct GameHeader: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(run.tier.name).font(Typo.headline).foregroundStyle(Palette.onGround)
-                        Text("Puzzle \(puzzleNumber) · \(String(format: "%.1f", run.game.rating))")
-                            .font(Typo.footnote).foregroundStyle(Palette.gold)
+                        Text(run.tier.name).font(big ? Typo.title2 : Typo.headline).foregroundStyle(Palette.onGround)
+                        Text(tierLine).font(big ? Typo.callout : Typo.footnote).foregroundStyle(Palette.onGround2)
                     }
                     .accessibilityElement(children: .combine)
                     Spacer(minLength: 4)
@@ -324,16 +323,16 @@ struct GameHeader: View {
                 }
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        ScoreText(score: run.score, size: 36)
-                        StatusLine(run: run, compact: false)
+                        ScoreText(score: run.score, size: big ? 44 : 36)
+                        StatusLine(run: run, compact: false, big: big)
                     }
                     Spacer(minLength: 4)
-                    LiveComboRing(clock: store.clock, diameter: 56)
+                    LiveComboRing(clock: store.clock, diameter: big ? 64 : 56)
                 }
                 HStack(spacing: 12) {
-                    Hearts(count: run.hearts, size: 16)
+                    Hearts(count: run.hearts, size: big ? 18 : 16)
                     Spacer(minLength: 4)
-                    ClockText(clock: store.clock, frozenTime: store.frozen?.game.elapsed)
+                    ClockText(clock: store.clock, frozenTime: store.frozen?.game.elapsed, marked: true)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -354,24 +353,24 @@ struct GameHeader: View {
             VStack(spacing: 4) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(run.tier.name).font(Typo.headline).foregroundStyle(Palette.onGround)
-                        Text("Puzzle \(puzzleNumber) · \(String(format: "%.1f", run.game.rating))")
-                            .font(Typo.footnote).foregroundStyle(Palette.gold)
+                        Text(run.tier.name).font(big ? Typo.title2 : Typo.headline).foregroundStyle(Palette.onGround)
+                        // Gold is kept for records and the top combo, so this line is plain.
+                        Text(tierLine).font(big ? Typo.callout : Typo.footnote).foregroundStyle(Palette.onGround2)
                     }
                     .accessibilityElement(children: .combine)
                     Spacer(minLength: 4)
-                    Hearts(count: run.hearts, size: 16)
-                    ClockText(clock: store.clock, frozenTime: store.frozen?.game.elapsed)
+                    Hearts(count: run.hearts, size: big ? 18 : 16)
+                    ClockText(clock: store.clock, frozenTime: store.frozen?.game.elapsed, marked: isPad)
                     PauseButton()
                 }
-                .frame(height: 44)
+                .frame(height: big ? 52 : 44)
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        ScoreText(score: run.score, size: isPad ? 40 : 34)
-                        StatusLine(run: run, compact: false)
+                        ScoreText(score: run.score, size: big ? 48 : isPad ? 40 : 34)
+                        StatusLine(run: run, compact: false, big: big)
                     }
                     Spacer(minLength: 4)
-                    LiveComboRing(clock: store.clock, diameter: isPad ? 64 : 56)
+                    LiveComboRing(clock: store.clock, diameter: big ? 76 : isPad ? 64 : 56)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -397,8 +396,10 @@ struct ScoreText: View {
 
 struct StatusLine: View {
     @EnvironmentObject var store: GameStore
+    @AppStorage(SettingsKey.tipNotesDrag) var notesTipDone = false
     let run: RunState
     let compact: Bool
+    var big = false
 
     var body: some View {
         Group {
@@ -420,17 +421,26 @@ struct StatusLine: View {
                     .padding(.vertical, -12)
                     .accessibilityLabel("Clear selection")
                 }
-            } else if store.notesMode {
+                .onAppear { notesTipDone = true }   // they have picked several cells: the tip has done its job
+            } else if let tip = store.tip {
+                Text(tip)
+            } else if store.notesMode && !notesTipDone {
                 Label("Notes · tap or drag to pick cells", systemImage: "pencil")
                     .labelStyle(.titleAndIcon)
             } else if compact {
-                Text("\(run.tier.name) \(String(format: "%.1f", run.game.rating)) · Puzzle \(store.frozen != nil ? max(1, run.solved) : run.solved + 1)")
+                // The short header shares its row with the hearts and the clock: the line drops parts before it would cut one off.
+                let n = store.frozen != nil ? max(1, run.solved) : run.solved + 1
+                ViewThatFits(in: .horizontal) {
+                    Text("\(run.tier.name) · Puzzle \(n) · \(String(format: "%.1f", run.game.rating))")
+                    Text("\(run.tier.name) · Puzzle \(n)")
+                    Text("Puzzle \(n)")
+                }
             } else {
                 // The time to beat, shown while it can still be beaten: the bonus should not be a surprise at the end.
                 ParLine(clock: store.clock, par: Rules.par(run.game.rating), frozenTime: store.frozen?.game.elapsed)
             }
         }
-        .font(Typo.footnote)
+        .font(big ? Typo.callout : Typo.footnote)
         .foregroundStyle(Palette.onGround2)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
@@ -455,7 +465,7 @@ struct Hearts: View {
         HStack(spacing: 4) {
             ForEach(0..<Rules.hearts, id: \.self) { k in
                 Image(systemName: k < count ? "heart.fill" : "heart")
-                    .foregroundStyle(k < count ? Palette.coral : Palette.onGround3)
+                    .foregroundStyle(k < count ? Palette.accent : Palette.onGround3)
                     .symbolEffect(.bounce, value: k < count)
             }
         }
@@ -469,11 +479,19 @@ struct Hearts: View {
 struct ClockText: View {
     @ObservedObject var clock: GameClock
     var frozenTime: Double? = nil
+    /// Shows a stopwatch beside the time. On big screens the system clock can sit right above this one.
+    var marked = false
     var body: some View {
-        Text(formatTime(frozenTime ?? clock.elapsed))
-            .font(Typo.timer)
-            .foregroundStyle(Palette.onGround)
-            .frame(minWidth: 48, alignment: .trailing)
+        HStack(spacing: 4) {
+            if marked {
+                Image(systemName: "stopwatch").font(.footnote.weight(.semibold)).foregroundStyle(Palette.onGround2)
+            }
+            Text(formatTime(frozenTime ?? clock.elapsed))
+                .font(Typo.timer)
+                .foregroundStyle(Palette.onGround)
+                .frame(minWidth: 48, alignment: .trailing)
+        }
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("Time")
             .accessibilityValue(Duration.seconds(Int(clock.elapsed)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide)))
             .accessibilityAddTraits(.updatesFrequently)
@@ -515,13 +533,13 @@ struct ComboRing: View {
     var diameter: CGFloat = 56
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-    private var tint: Color { combo >= 5 ? Palette.gold : combo >= 2 ? Palette.coral : Palette.onGround2 }
+    private var tint: Color { combo >= 5 ? Palette.gold : combo >= 2 ? Palette.accent : Palette.onGround2 }
     /// The last 5 seconds only matter when there is a combo to lose.
     private var urgent: Bool { combo >= 2 && fraction > 0 && fraction < 0.25 }
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.12), lineWidth: 4)
+            Circle().stroke(Palette.onGround.opacity(0.12), lineWidth: 4)
             arc
             VStack(spacing: -2) {
                 Text("×\(combo)")
@@ -560,6 +578,27 @@ struct ComboRing: View {
         } else {
             base
         }
+    }
+}
+
+/// A place for the hint card beside the pad, on layouts with a column to spare. The pad stays in use under it.
+struct HintSlot: View {
+    @EnvironmentObject var store: GameStore
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color.clear
+            if store.hintCardOpen, let h = store.hint {
+                ViewThatFits(in: .vertical) {
+                    HintCard(hint: h, minHeight: 0)
+                    HintCard(hint: h, minHeight: 0, scrolls: true)
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(Motion.pick(Motion.sheet, reduceMotion), value: store.hintCardOpen)
+        .onAppear { store.hintCardBeside = true }
+        .onDisappear { store.hintCardBeside = false }
     }
 }
 

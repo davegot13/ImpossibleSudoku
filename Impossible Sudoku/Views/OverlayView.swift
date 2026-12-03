@@ -5,6 +5,7 @@ struct OverlayView: View {
     let overlay: Overlay
     @Environment(\.accessibilityReduceTransparency) var reduceTransparency
     @Environment(\.horizontalSizeClass) var hSize
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @AccessibilityFocusState var titleFocused: Bool
     @State var shown = false
 
@@ -31,7 +32,7 @@ struct OverlayView: View {
             return max(200, size.height - f.maxY - 16)
         }()
         return ZStack(alignment: isPad ? .center : .bottom) {
-            Palette.groundDeep.opacity(scrimOpacity)
+            Palette.scrim.opacity(scrimOpacity)
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
                 .onTapGesture { if case .paused = overlay { store.setPaused(false) } }
@@ -65,12 +66,15 @@ struct OverlayView: View {
             .padding(.top, !vertical ? (fold?.maxY ?? 0) : 0)
 
             if case .runOver(let r) = overlay, r.newBest {
-                ConfettiView().allowsHitTesting(false).accessibilityHidden(true)
+                // Timed to land with the New best badge, not before anything says why.
+                ConfettiView(delay: 1.5).allowsHitTesting(false).accessibilityHidden(true)
             }
         }
         .foregroundStyle(Palette.ink)
         .onAppear {
-            withAnimation(Motion.sheet) { shown = true }
+            // Rebuilt behind Settings by a palette pick: already in place, no second entrance, no focus grab.
+            if store.showSettings { shown = true; return }
+            withAnimation(Motion.pick(Motion.sheet, reduceMotion)) { shown = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { titleFocused = true }
         }
     }
@@ -111,7 +115,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(Typo.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.onAction)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(Palette.action, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
@@ -155,10 +159,12 @@ struct SummaryRow: View {
     let value: String
     var caption: String? = nil
     var valueColor: Color = Palette.ink
+    /// A subtotal, set a step heavier than the rows it adds up.
+    var strong = false
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(label).font(Typo.body)
+                Text(label).font(strong ? Typo.headline : Typo.body)
                 if let caption { Text(caption).font(Typo.footnote).foregroundStyle(Palette.ink2) }
             }
             Spacer()
@@ -186,9 +192,7 @@ struct PauseContent: View {
                     .font(Typo.callout).foregroundStyle(Palette.ink2)
                     .padding(.top, 4)
             }
-            Text("The clock is stopped and the board is hidden.")
-                .font(Typo.footnote).foregroundStyle(Palette.ink2)
-                .padding(.top, 2).padding(.bottom, 20)
+            Color.clear.frame(height: 20)
 
             PrimaryButton(title: "Resume") { store.setPaused(false) }
 
@@ -211,6 +215,11 @@ struct PauseContent: View {
                 Button("Debug: theme") {
                     let cur = UserDefaults.standard.integer(forKey: SettingsKey.appearance)
                     UserDefaults.standard.set((cur + 1) % 3, forKey: SettingsKey.appearance)
+                }
+                Button("Debug: palette") {
+                    let ids = PaletteDef.all.map(\.id)
+                    let k = ids.firstIndex(of: Palette.current.id) ?? 0
+                    UserDefaults.standard.set(ids[(k + 1) % ids.count], forKey: SettingsKey.palette)
                 }
             }
             .font(Typo.footnote)
@@ -267,19 +276,11 @@ struct SolvedContent: View {
     init(s: SolvedSummary, titleFocused: AccessibilityFocusState<Bool>.Binding) {
         self.s = s
         self.titleFocused = titleFocused
-        _total = State(initialValue: s.previousRunScore)
+        // The count starts from the run score before this puzzle, the number the caption under "This puzzle" names.
+        _total = State(initialValue: s.runScore - (s.points + s.timeBonus + (s.cleanBonus ?? 0) - s.penalties))
     }
 
     private var underPar: Bool { s.elapsed <= s.par }
-
-    /// Why the clean bonus was missed, e.g. "1 mistake · 2 hints".
-    private var cleanMissCaption: String {
-        var parts: [String] = []
-        if s.mistakes > 0 { parts.append(s.mistakes == 1 ? "1 mistake" : "\(s.mistakes) mistakes") }
-        if s.hints > 0 { parts.append(s.hints == 1 ? "1 hint" : "\(s.hints) hints") }
-        if s.reveals > 0 { parts.append(s.reveals == 1 ? "1 reveal" : "\(s.reveals) reveals") }
-        return parts.isEmpty ? "Used a hint" : parts.joined(separator: " · ")
-    }
 
     private func signed(_ n: Int) -> String { n < 0 ? "−\(abs(n).formatted())" : "+\(n.formatted())" }
 
@@ -295,12 +296,13 @@ struct SolvedContent: View {
         if s.mistakes > 0 { parts.append(s.mistakes == 1 ? "1 mistake" : "\(s.mistakes) mistakes") }
         if s.hints > 0 { parts.append(s.hints == 1 ? "1 hint" : "\(s.hints) hints") }
         if s.reveals > 0 { parts.append(s.reveals == 1 ? "1 reveal" : "\(s.reveals) reveals") }
-        return parts.joined(separator: ", ")
+        // The clean bonus can only be missed when there is a penalty, so it is said here, once.
+        return (parts + ["no clean bonus"]).joined(separator: ", ")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Puzzle \(s.puzzleNumber) solved").eyebrowStyle(Palette.coralText)
+            Text("Puzzle \(s.puzzleNumber) solved").eyebrowStyle(Palette.accentText)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused(titleFocused)
             Text(formatTime(s.elapsed))
@@ -313,12 +315,12 @@ struct SolvedContent: View {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Palette.paper2)
-                        Capsule().fill(underPar ? Palette.hint : Palette.coral)
+                        Capsule().fill(underPar ? Palette.hint : Palette.accent)
                             .frame(width: g.size.width * min(1, s.elapsed / max(1, s.par)))
                     }
                 }
                 .frame(height: 6)
-                Text("par \(formatTime(s.par))").font(Typo.footnote).foregroundStyle(Palette.ink2).monospacedDigit()
+                Text(underPar ? "par \(formatTime(s.par))" : "over par \(formatTime(s.par))").font(Typo.footnote).foregroundStyle(Palette.ink2).monospacedDigit()
             }
             .padding(.top, 6)
             .accessibilityElement(children: .ignore)
@@ -330,32 +332,33 @@ struct SolvedContent: View {
                 Badge(text: String(format: "%.1f", s.rating), symbol: "flame.fill", fill: Palette.gold, ink: Palette.goldInk)
                 if s.fastestPB { Badge(text: "Fastest", symbol: "stopwatch.fill", fill: Palette.gold, ink: Palette.goldInk) }
                 if s.cleanBonus != nil { Badge(text: "Clean", symbol: "sparkles", fill: Palette.hintFill, ink: Palette.hint) }
-                if s.heartRestored { Badge(text: "Heart back", symbol: "heart.fill", fill: Palette.candidate, ink: Palette.coralText) }
+                if s.heartRestored { Badge(text: "Heart back", symbol: "heart.fill", fill: Palette.candidate, ink: Palette.accentText) }
             }
             .padding(.top, 14)
             .padding(.bottom, 10)
 
             VStack(spacing: 0) {
-                row(0) { SummaryRow(label: "Digits and combos", value: s.points.formatted()) }
-                row(1) { SummaryRow(label: "Time bonus", value: "+\(s.timeBonus.formatted())", caption: s.timeBonus == 0 ? "Finished over par" : nil) }
-                row(2) {
-                    if let c = s.cleanBonus {
-                        SummaryRow(label: "Clean bonus", value: "+\(c.formatted())")
-                    } else {
-                        SummaryRow(label: "Clean bonus", value: "+0", caption: cleanMissCaption)
-                    }
+                // Only rows that moved the score. A bonus that was missed is said by the par bar and the penalty line.
+                row(0) { SummaryRow(label: "Digits and combos", value: "+\(s.points.formatted())") }
+                if s.timeBonus > 0 {
+                    row(1) { SummaryRow(label: "Time bonus", value: "+\(s.timeBonus.formatted())") }
+                } else if s.timeBonusForfeit {
+                    row(1) { SummaryRow(label: "Time bonus", value: "+0", caption: "Not earned with a hint") }
+                }
+                if let c = s.cleanBonus {
+                    row(2) { SummaryRow(label: "Clean bonus", value: "+\(c.formatted())") }
                 }
                 if s.penalties > 0 {
                     row(3) { SummaryRow(label: "Penalties", value: "−\(s.penalties.formatted())", caption: penaltyCaption, valueColor: Palette.error) }
                 }
-                // The rows above are this puzzle only. From the second puzzle on, say what they add up to.
+                Divider().padding(.vertical, 4)
+                // From the second puzzle on, say what the rows above add up to, as a subtotal under the rule.
                 if s.puzzleNumber > 1 {
                     row(4) {
                         SummaryRow(label: "This puzzle", value: signed(puzzleNet),
-                                   caption: "Added to \(earlierText) from earlier puzzles")
+                                   caption: "Added to \(earlierText) from earlier puzzles", strong: true)
                     }
                 }
-                Divider().padding(.vertical, 4)
                 HStack(alignment: .firstTextBaseline) {
                     Text("Run score").font(Typo.title2)
                     Spacer()
@@ -365,6 +368,21 @@ struct SolvedContent: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Run score \(s.runScore.formatted())")
+                // The best finished run in this tier: a target for the next puzzle.
+                if s.bestRun > 0 {
+                    Group {
+                        if s.runScore > s.bestRun {
+                            Badge(text: "Past your best run", symbol: "crown.fill", fill: Palette.gold, ink: Palette.goldInk)
+                        } else if s.runScore == s.bestRun {
+                            Text("Level with your best run.").font(Typo.footnote).foregroundStyle(Palette.ink2)
+                        } else {
+                            Text("Best run \(s.bestRun.formatted()). \((s.bestRun - s.runScore).formatted()) to go.")
+                                .font(Typo.footnote).foregroundStyle(Palette.ink2).monospacedDigit()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, 4)
+                }
             }
 
             PrimaryButton(title: "Next puzzle") { store.nextPuzzle() }
@@ -444,13 +462,30 @@ struct RunOverContent: View {
     @State var badgeIn = false
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
+    /// How the run ended, in one or two sentences, and the digit that ended it.
+    private var story: String {
+        guard r.outOfHearts else { return "You ended this \(r.tier.name) run. Final score:" }
+        var t = r.byAutoFill ? "A cell filled itself from a wrong note and took your last heart." : "A wrong digit took your last heart."
+        if let w = r.lastWrong {
+            let place = "row \(Sudoku.row[w.cell] + 1), column \(Sudoku.col[w.cell] + 1)"
+            t = (r.byAutoFill ? "A \(w.digit) filled itself from your notes in \(place)" : "You placed \(w.digit) in \(place)")
+                + " and it took your last heart. It was \(w.answer)."
+        }
+        return t + " Final \(r.tier.name) score:"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(r.outOfHearts ? "Out of hearts" : "Run ended").eyebrowStyle(Palette.error)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused(titleFocused)
-            Text(r.outOfHearts ? "A wrong digit took your last heart. Final \(r.tier.name) score:" : "You ended this \(r.tier.name) run. Final score:")
+            // A record leads with the record. The hearts are in the sentence under it.
+            Group {
+                if r.newBest { Text("New best").eyebrowStyle(Palette.accentText) }
+                else { Text(r.outOfHearts ? "Out of hearts" : "Run ended").eyebrowStyle(Palette.error) }
+            }
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused(titleFocused)
+            Text(story)
                 .font(Typo.footnote).foregroundStyle(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
             Text(total, format: .number)
                 .font(Typo.scoreHero)
@@ -459,29 +494,29 @@ struct RunOverContent: View {
                 .accessibilityLabel("Final score \(r.score.formatted())")
             Group {
                 if r.newBest {
-                    Badge(text: "New best", symbol: "crown.fill", fill: Palette.gold, ink: Palette.goldInk)
+                    Badge(text: r.previousBest > 0 ? "\((r.score - r.previousBest).formatted()) past your best" : "First score on the board",
+                          symbol: "crown.fill", fill: Palette.gold, ink: Palette.goldInk)
                         .scaleEffect(badgeIn ? 1 : 0.6)
                         .opacity(badgeIn ? 1 : 0)
                 } else if r.score <= 0 {
                     Text("A run needs a score above zero to count as a best.").font(Typo.footnote).foregroundStyle(Palette.ink2)
-                } else if r.previousBest > 0 {
-                    Text("Best \(r.previousBest.formatted())").font(Typo.footnote).foregroundStyle(Palette.ink2)
+                } else if r.previousBest > r.score {
+                    Text("\((r.previousBest - r.score).formatted()) short of your best.").font(Typo.footnote).foregroundStyle(Palette.ink2)
                 }
             }
             .padding(.top, 6)
 
             HStack(spacing: 8) {
                 StatTile(value: "\(r.solved)", label: "Solved")
-                StatTile(value: "×\(r.bestCombo)", label: "Best combo")
-                StatTile(value: String(format: "%.1f", r.rating), label: "Puzzle rating")
+                if r.bestChain > 1 { StatTile(value: "\(r.bestChain)", label: "Longest chain") }
+                else { StatTile(value: "×\(r.bestCombo)", label: "Best combo") }
+                if r.previousBest > 0 {
+                    StatTile(value: r.previousBest.formatted(), label: r.newBest ? "Previous best" : "Best")
+                } else {
+                    StatTile(value: String(format: "%.1f", r.rating), label: "Puzzle rating")
+                }
             }
             .padding(.top, 18)
-
-            (Text("Hardest step in the last puzzle: ").foregroundStyle(Palette.ink2)
-             + Text(techDisplayName(r.tech)).foregroundStyle(Palette.ink).fontWeight(.semibold))
-                .font(Typo.footnote)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
 
             PrimaryButton(title: "New run") { store.startRun(r.tier) }
                 .padding(.top, 20)
@@ -525,8 +560,10 @@ struct ConfettiView: View {
     private let pieces: [Piece] = (0..<44).map { _ in
         Piece(x: .random(in: 0...1), delay: .random(in: 0...0.5), speed: .random(in: 0.7...1.2),
               spin: .random(in: -4...4), size: .random(in: 6...10), drift: .random(in: -30...30),
-              color: [Palette.coral, Palette.gold, Color(hex: 0xFFFDF7), Palette.hint].randomElement()!)
+              color: [Palette.accent, Palette.gold, Palette.markTile, Palette.hint].randomElement()!)
     }
+    /// Seconds to hold back, so the confetti lands with whatever it celebrates.
+    var delay: Double = 0
     @State var start = Date()
     @State var done = false
     @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -534,7 +571,7 @@ struct ConfettiView: View {
     var body: some View {
         if !reduceMotion && !done {
             TimelineView(.animation) { tl in
-                let t = tl.date.timeIntervalSince(start)
+                let t = tl.date.timeIntervalSince(start) - delay
                 Canvas { ctx, size in
                     for p in pieces {
                         let lt = t - p.delay
@@ -551,7 +588,7 @@ struct ConfettiView: View {
                 }
             }
             .ignoresSafeArea()
-            .task { try? await Task.sleep(for: .seconds(3)); done = true }
+            .task { try? await Task.sleep(for: .seconds(3 + delay)); done = true }
         }
     }
 }
