@@ -112,6 +112,16 @@ extension RunState {
     }
 }
 
+/// What the store reports for Game Center. The app turns these into achievements and leaderboard scores.
+enum RecordEvent {
+    /// A puzzle was solved. `heartsLeft` is before a heart came back for a clean solve.
+    case solved(tier: Tier, clean: Bool, underPar: Bool, heartsLeft: Int, runSolved: Int, runScore: Int)
+    /// The run's longest chain or best combo went up.
+    case moves(tier: Tier, chain: Int, combo: Int)
+    /// The run ended, by running out of hearts, by the player, or by starting another run.
+    case runEnded(tier: Tier, score: Int, solved: Int)
+}
+
 struct Best: Codable {
     var run = 0
     var fastest = 0

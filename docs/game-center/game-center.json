@@ -1,0 +1,462 @@
+{
+  "leaderboards": [
+    {
+      "id": "ihs.lb.run.hard",
+      "reference": "Best Run Hard",
+      "name": "Best Run: Hard",
+      "format": "Integer",
+      "suffix": " points",
+      "suffixOne": " point",
+      "sort": "High to Low",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 100000000,
+      "glyph": "RUN",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.lb.fastest.hard",
+      "reference": "Fastest Solve Hard",
+      "name": "Fastest Solve: Hard",
+      "format": "Elapsed Time - To the Second",
+      "suffix": "",
+      "suffixOne": "",
+      "sort": "Low to High",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 86400,
+      "glyph": "TIME",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.lb.chain.hard",
+      "reference": "Longest Chain Hard",
+      "name": "Longest Chain: Hard",
+      "format": "Integer",
+      "suffix": " cells",
+      "suffixOne": " cell",
+      "sort": "High to Low",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 81,
+      "glyph": "CHAIN",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.lb.run.expert",
+      "reference": "Best Run Expert",
+      "name": "Best Run: Expert",
+      "format": "Integer",
+      "suffix": " points",
+      "suffixOne": " point",
+      "sort": "High to Low",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 100000000,
+      "glyph": "RUN",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.lb.fastest.expert",
+      "reference": "Fastest Solve Expert",
+      "name": "Fastest Solve: Expert",
+      "format": "Elapsed Time - To the Second",
+      "suffix": "",
+      "suffixOne": "",
+      "sort": "Low to High",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 86400,
+      "glyph": "TIME",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.lb.chain.expert",
+      "reference": "Longest Chain Expert",
+      "name": "Longest Chain: Expert",
+      "format": "Integer",
+      "suffix": " cells",
+      "suffixOne": " cell",
+      "sort": "High to Low",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 81,
+      "glyph": "CHAIN",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.lb.run.nightmare",
+      "reference": "Best Run Nightmare",
+      "name": "Best Run: Nightmare",
+      "format": "Integer",
+      "suffix": " points",
+      "suffixOne": " point",
+      "sort": "High to Low",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 100000000,
+      "glyph": "RUN",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.lb.fastest.nightmare",
+      "reference": "Fastest Solve Nightmare",
+      "name": "Fastest Solve: Nightmare",
+      "format": "Elapsed Time - To the Second",
+      "suffix": "",
+      "suffixOne": "",
+      "sort": "Low to High",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 86400,
+      "glyph": "TIME",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.lb.chain.nightmare",
+      "reference": "Longest Chain Nightmare",
+      "name": "Longest Chain: Nightmare",
+      "format": "Integer",
+      "suffix": " cells",
+      "suffixOne": " cell",
+      "sort": "High to Low",
+      "submission": "Best Score",
+      "min": 1,
+      "max": 81,
+      "glyph": "CHAIN",
+      "tier": "nightmare"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ihs.ach.first.hard",
+      "title": "First Hard Solve",
+      "pre": "Solve a Hard puzzle.",
+      "earned": "You solved your first Hard puzzle.",
+      "points": 10,
+      "big": "1",
+      "small": "SOLVE",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.solve10.hard",
+      "title": "Ten Hard Solves",
+      "pre": "Solve 10 Hard puzzles.",
+      "earned": "You solved 10 Hard puzzles.",
+      "points": 15,
+      "big": "10",
+      "small": "SOLVES",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.solve100.hard",
+      "title": "100 Hard Solves",
+      "pre": "Solve 100 Hard puzzles.",
+      "earned": "You solved 100 Hard puzzles.",
+      "points": 30,
+      "big": "100",
+      "small": "SOLVES",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.solve500.hard",
+      "title": "500 Hard Solves",
+      "pre": "Solve 500 Hard puzzles.",
+      "earned": "You solved 500 Hard puzzles.",
+      "points": 40,
+      "big": "500",
+      "small": "SOLVES",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.solveall.hard",
+      "title": "Every Hard Puzzle",
+      "pre": "Solve 1,500 Hard puzzles, as many as the tier holds.",
+      "earned": "You solved 1,500 Hard puzzles.",
+      "points": 50,
+      "big": "1500",
+      "small": "SOLVES",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.clean.hard",
+      "title": "Clean Hard Solve",
+      "pre": "Solve a Hard puzzle with no wrong digits and no hints.",
+      "earned": "You solved a Hard puzzle with no wrong digits and no hints.",
+      "points": 15,
+      "big": "CHECK",
+      "small": "CLEAN",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.par.hard",
+      "title": "Under Par: Hard",
+      "pre": "Solve a Hard puzzle under par without a hint.",
+      "earned": "You solved a Hard puzzle under par without a hint.",
+      "points": 15,
+      "big": "CLOCK",
+      "small": "UNDER PAR",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.run5.hard",
+      "title": "Five in a Run: Hard",
+      "pre": "Solve 5 Hard puzzles in one run.",
+      "earned": "You solved 5 Hard puzzles in one run.",
+      "points": 20,
+      "big": "5",
+      "small": "IN A RUN",
+      "tier": "hard"
+    },
+    {
+      "id": "ihs.ach.first.expert",
+      "title": "First Expert Solve",
+      "pre": "Solve a Expert puzzle.",
+      "earned": "You solved your first Expert puzzle.",
+      "points": 15,
+      "big": "1",
+      "small": "SOLVE",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.solve10.expert",
+      "title": "Ten Expert Solves",
+      "pre": "Solve 10 Expert puzzles.",
+      "earned": "You solved 10 Expert puzzles.",
+      "points": 20,
+      "big": "10",
+      "small": "SOLVES",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.solve100.expert",
+      "title": "100 Expert Solves",
+      "pre": "Solve 100 Expert puzzles.",
+      "earned": "You solved 100 Expert puzzles.",
+      "points": 40,
+      "big": "100",
+      "small": "SOLVES",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.solve500.expert",
+      "title": "500 Expert Solves",
+      "pre": "Solve 500 Expert puzzles.",
+      "earned": "You solved 500 Expert puzzles.",
+      "points": 50,
+      "big": "500",
+      "small": "SOLVES",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.solveall.expert",
+      "title": "Every Expert Puzzle",
+      "pre": "Solve 1,500 Expert puzzles, as many as the tier holds.",
+      "earned": "You solved 1,500 Expert puzzles.",
+      "points": 75,
+      "big": "1500",
+      "small": "SOLVES",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.clean.expert",
+      "title": "Clean Expert Solve",
+      "pre": "Solve a Expert puzzle with no wrong digits and no hints.",
+      "earned": "You solved a Expert puzzle with no wrong digits and no hints.",
+      "points": 20,
+      "big": "CHECK",
+      "small": "CLEAN",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.par.expert",
+      "title": "Under Par: Expert",
+      "pre": "Solve a Expert puzzle under par without a hint.",
+      "earned": "You solved a Expert puzzle under par without a hint.",
+      "points": 20,
+      "big": "CLOCK",
+      "small": "UNDER PAR",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.run5.expert",
+      "title": "Five in a Run: Expert",
+      "pre": "Solve 5 Expert puzzles in one run.",
+      "earned": "You solved 5 Expert puzzles in one run.",
+      "points": 30,
+      "big": "5",
+      "small": "IN A RUN",
+      "tier": "expert"
+    },
+    {
+      "id": "ihs.ach.first.nightmare",
+      "title": "First Nightmare Solve",
+      "pre": "Solve a Nightmare puzzle.",
+      "earned": "You solved your first Nightmare puzzle.",
+      "points": 20,
+      "big": "1",
+      "small": "SOLVE",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.solve10.nightmare",
+      "title": "Ten Nightmare Solves",
+      "pre": "Solve 10 Nightmare puzzles.",
+      "earned": "You solved 10 Nightmare puzzles.",
+      "points": 25,
+      "big": "10",
+      "small": "SOLVES",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.solve100.nightmare",
+      "title": "100 Nightmare Solves",
+      "pre": "Solve 100 Nightmare puzzles.",
+      "earned": "You solved 100 Nightmare puzzles.",
+      "points": 50,
+      "big": "100",
+      "small": "SOLVES",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.solve500.nightmare",
+      "title": "500 Nightmare Solves",
+      "pre": "Solve 500 Nightmare puzzles.",
+      "earned": "You solved 500 Nightmare puzzles.",
+      "points": 60,
+      "big": "500",
+      "small": "SOLVES",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.solveall.nightmare",
+      "title": "Every Nightmare Puzzle",
+      "pre": "Solve 1,500 Nightmare puzzles, as many as the tier holds.",
+      "earned": "You solved 1,500 Nightmare puzzles.",
+      "points": 95,
+      "big": "1500",
+      "small": "SOLVES",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.clean.nightmare",
+      "title": "Clean Nightmare Solve",
+      "pre": "Solve a Nightmare puzzle with no wrong digits and no hints.",
+      "earned": "You solved a Nightmare puzzle with no wrong digits and no hints.",
+      "points": 30,
+      "big": "CHECK",
+      "small": "CLEAN",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.par.nightmare",
+      "title": "Under Par: Nightmare",
+      "pre": "Solve a Nightmare puzzle under par without a hint.",
+      "earned": "You solved a Nightmare puzzle under par without a hint.",
+      "points": 30,
+      "big": "CLOCK",
+      "small": "UNDER PAR",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.run5.nightmare",
+      "title": "Five in a Run: Nightmare",
+      "pre": "Solve 5 Nightmare puzzles in one run.",
+      "earned": "You solved 5 Nightmare puzzles in one run.",
+      "points": 40,
+      "big": "5",
+      "small": "IN A RUN",
+      "tier": "nightmare"
+    },
+    {
+      "id": "ihs.ach.combo5",
+      "title": "Full Combo",
+      "pre": "Reach a ×5 combo.",
+      "earned": "You reached a ×5 combo.",
+      "points": 10,
+      "big": "×5",
+      "small": "COMBO",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.chain10",
+      "title": "Chain of 10",
+      "pre": "Fill 10 cells with one move.",
+      "earned": "One move filled 10 cells.",
+      "points": 10,
+      "big": "10",
+      "small": "CHAIN",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.chain20",
+      "title": "Chain of 20",
+      "pre": "Fill 20 cells with one move.",
+      "earned": "One move filled 20 cells.",
+      "points": 20,
+      "big": "20",
+      "small": "CHAIN",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.chain40",
+      "title": "Chain of 40",
+      "pre": "Fill 40 cells with one move.",
+      "earned": "One move filled 40 cells.",
+      "points": 30,
+      "big": "40",
+      "small": "CHAIN",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.run10",
+      "title": "Ten in a Run",
+      "pre": "Solve 10 puzzles in one run.",
+      "earned": "You solved 10 puzzles in one run.",
+      "points": 30,
+      "big": "10",
+      "small": "IN A RUN",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.comeback",
+      "title": "Last Heart",
+      "pre": "Solve a puzzle with one heart left.",
+      "earned": "You solved a puzzle on your last heart.",
+      "points": 15,
+      "big": "HEART",
+      "small": "LAST HEART",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.score50k",
+      "title": "50,000 Run",
+      "pre": "Score 50,000 points in one run.",
+      "earned": "You scored 50,000 points in one run.",
+      "points": 10,
+      "big": "50K",
+      "small": "POINTS",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.score250k",
+      "title": "250,000 Run",
+      "pre": "Score 250,000 points in one run.",
+      "earned": "You scored 250,000 points in one run.",
+      "points": 20,
+      "big": "250K",
+      "small": "POINTS",
+      "tier": "gold"
+    },
+    {
+      "id": "ihs.ach.score1m",
+      "title": "Million Point Run",
+      "pre": "Score 1,000,000 points in one run.",
+      "earned": "You scored 1,000,000 points in one run.",
+      "points": 40,
+      "big": "1M",
+      "small": "POINTS",
+      "tier": "gold"
+    }
+  ]
+}

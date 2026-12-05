@@ -2,6 +2,9 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject var store: GameStore
+    #if !APPCLIP
+    @ObservedObject var gameCenter = GameCenter.shared
+    #endif
     @AppStorage(SettingsKey.seenHowTo) var seenHowTo = false
     @AppStorage(SettingsKey.autoFillIntroSeen) var autoFillIntroSeen = false
     @State var pendingTier: Tier?
@@ -72,7 +75,7 @@ struct HomeView: View {
                     .frame(maxWidth: big ? 1168 : 1000)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: geo.size.height, alignment: .center)
-                    .overlay(alignment: .topTrailing) { settingsButton.padding(.top, 20).padding(.trailing, 24) }
+                    .overlay(alignment: .topTrailing) { headerButtons.padding(.top, 20).padding(.trailing, 24) }
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         brandHeader(big: big)
@@ -121,6 +124,9 @@ struct HomeView: View {
             Text("A cell now fills itself when one note is left and you have ruled out every other possible digit. It scores like a digit you place, and a wrong last note costs a heart. The switch is in Settings.")
         }
         .onAppear {
+            #if !APPCLIP
+            GameCenter.shared.homeAppeared()
+            #endif
             guard seenHowTo, !autoFillIntroSeen, store.autoFill, !store.showHowTo else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 // Not on Home any more, or busy with something else: it is said the next time Home shows.
@@ -146,10 +152,37 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
-            if gear { settingsButton }
+            if gear { headerButtons }
         }
         .padding(.top, 20)
     }
+
+    /// Game Center (once the player is signed in) and Settings, top right.
+    private var headerButtons: some View {
+        HStack(spacing: 10) {
+            #if !APPCLIP
+            if gameCenter.ready { gameCenterButton }
+            #endif
+            settingsButton
+        }
+    }
+
+    #if !APPCLIP
+    private var gameCenterButton: some View {
+        Button { gameCenter.openDashboard() } label: {
+            Image(systemName: "trophy.fill")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Palette.onGround)
+                .frame(width: 44, height: 44)
+                .background(Palette.surface, in: Circle())
+                .overlay(Circle().strokeBorder(Palette.hairline))
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .accessibilityLabel("Game Center")
+        .accessibilityHint("Leaderboards and achievements")
+    }
+    #endif
 
     private var settingsButton: some View {
         Button { store.showSettings = true } label: {

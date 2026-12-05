@@ -21,6 +21,9 @@ struct ImpossibleSudokuApp: App {
                     store.assistive = { UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning }
                     store.motionReduced = { UIAccessibility.isReduceMotionEnabled }
                     Haptics.prepare()
+                    #if !APPCLIP
+                    GameCenter.shared.start(with: store)
+                    #endif
                 }
         }
     }

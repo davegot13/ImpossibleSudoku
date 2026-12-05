@@ -1,0 +1,1132 @@
+{
+  "meta" : {
+    "version" : "2024-11-15"
+  },
+  "resources" : {
+    "achievementImages" : {
+      "ihs.ach.chain10-en-US" : [
+        {
+          "localID" : "ihs.ach.chain10-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.chain10-en-US.png"
+        }
+      ],
+      "ihs.ach.chain20-en-US" : [
+        {
+          "localID" : "ihs.ach.chain20-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.chain20-en-US.png"
+        }
+      ],
+      "ihs.ach.chain40-en-US" : [
+        {
+          "localID" : "ihs.ach.chain40-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.chain40-en-US.png"
+        }
+      ],
+      "ihs.ach.clean.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.clean.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.clean.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.clean.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.clean.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.clean.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.clean.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.clean.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.clean.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.combo5-en-US" : [
+        {
+          "localID" : "ihs.ach.combo5-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.combo5-en-US.png"
+        }
+      ],
+      "ihs.ach.comeback-en-US" : [
+        {
+          "localID" : "ihs.ach.comeback-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.comeback-en-US.png"
+        }
+      ],
+      "ihs.ach.first.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.first.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.first.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.first.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.first.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.first.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.first.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.first.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.first.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.par.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.par.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.par.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.par.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.par.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.par.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.par.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.par.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.par.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.run5.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.run5.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.run5.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.run5.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.run5.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.run5.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.run5.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.run5.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.run5.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.run10-en-US" : [
+        {
+          "localID" : "ihs.ach.run10-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.run10-en-US.png"
+        }
+      ],
+      "ihs.ach.score1m-en-US" : [
+        {
+          "localID" : "ihs.ach.score1m-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.score1m-en-US.png"
+        }
+      ],
+      "ihs.ach.score50k-en-US" : [
+        {
+          "localID" : "ihs.ach.score50k-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.score50k-en-US.png"
+        }
+      ],
+      "ihs.ach.score250k-en-US" : [
+        {
+          "localID" : "ihs.ach.score250k-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.score250k-en-US.png"
+        }
+      ],
+      "ihs.ach.solve10.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.solve10.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve10.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.solve10.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.solve10.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve10.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.solve10.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.solve10.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve10.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.solve100.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.solve100.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve100.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.solve100.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.solve100.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve100.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.solve100.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.solve100.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve100.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.solve500.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.solve500.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve500.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.solve500.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.solve500.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve500.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.solve500.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.solve500.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solve500.nightmare-en-US.png"
+        }
+      ],
+      "ihs.ach.solveall.expert-en-US" : [
+        {
+          "localID" : "ihs.ach.solveall.expert-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solveall.expert-en-US.png"
+        }
+      ],
+      "ihs.ach.solveall.hard-en-US" : [
+        {
+          "localID" : "ihs.ach.solveall.hard-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solveall.hard-en-US.png"
+        }
+      ],
+      "ihs.ach.solveall.nightmare-en-US" : [
+        {
+          "localID" : "ihs.ach.solveall.nightmare-en-US",
+          "url" : "en-US\/AchievementImage-ihs.ach.solveall.nightmare-en-US.png"
+        }
+      ]
+    },
+    "achievementLocalizations" : {
+      "ihs.ach.chain10" : [
+        {
+          "afterEarnedDescription" : "One move filled 10 cells",
+          "beforeEarnedDescription" : "Fill 10 cells with one move",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.chain10-en-US",
+          "name" : "Chain of 10"
+        }
+      ],
+      "ihs.ach.chain20" : [
+        {
+          "afterEarnedDescription" : "One move filled 20 cells",
+          "beforeEarnedDescription" : "Fill 20 cells with one move",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.chain20-en-US",
+          "name" : "Chain of 20"
+        }
+      ],
+      "ihs.ach.chain40" : [
+        {
+          "afterEarnedDescription" : "One move filled 40 cells",
+          "beforeEarnedDescription" : "Fill 40 cells with one move",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.chain40-en-US",
+          "name" : "Chain of 40"
+        }
+      ],
+      "ihs.ach.clean.expert" : [
+        {
+          "afterEarnedDescription" : "You solved a Expert puzzle with no wrong digits and no hints",
+          "beforeEarnedDescription" : "Solve a Expert puzzle with no wrong digits and no hints",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.clean.expert-en-US",
+          "name" : "Clean Expert Solve"
+        }
+      ],
+      "ihs.ach.clean.hard" : [
+        {
+          "afterEarnedDescription" : "You solved a Hard puzzle with no wrong digits and no hints",
+          "beforeEarnedDescription" : "Solve a Hard puzzle with no wrong digits and no hints",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.clean.hard-en-US",
+          "name" : "Clean Hard Solve"
+        }
+      ],
+      "ihs.ach.clean.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved a Nightmare puzzle with no wrong digits and no hints",
+          "beforeEarnedDescription" : "Solve a Nightmare puzzle with no wrong digits and no hints",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.clean.nightmare-en-US",
+          "name" : "Clean Nightmare Solve"
+        }
+      ],
+      "ihs.ach.combo5" : [
+        {
+          "afterEarnedDescription" : "You reached a ×5 combo",
+          "beforeEarnedDescription" : "Reach a ×5 combo",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.combo5-en-US",
+          "name" : "Full Combo"
+        }
+      ],
+      "ihs.ach.comeback" : [
+        {
+          "afterEarnedDescription" : "You solved a puzzle on your last heart",
+          "beforeEarnedDescription" : "Solve a puzzle with one heart left",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.comeback-en-US",
+          "name" : "Last Heart"
+        }
+      ],
+      "ihs.ach.first.expert" : [
+        {
+          "afterEarnedDescription" : "You solved your first Expert puzzle",
+          "beforeEarnedDescription" : "Solve a Expert puzzle",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.first.expert-en-US",
+          "name" : "First Expert Solve"
+        }
+      ],
+      "ihs.ach.first.hard" : [
+        {
+          "afterEarnedDescription" : "You solved your first Hard puzzle",
+          "beforeEarnedDescription" : "Solve a Hard puzzle",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.first.hard-en-US",
+          "name" : "First Hard Solve"
+        }
+      ],
+      "ihs.ach.first.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved your first Nightmare puzzle",
+          "beforeEarnedDescription" : "Solve a Nightmare puzzle",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.first.nightmare-en-US",
+          "name" : "First Nightmare Solve"
+        }
+      ],
+      "ihs.ach.par.expert" : [
+        {
+          "afterEarnedDescription" : "You solved a Expert puzzle under par without a hint",
+          "beforeEarnedDescription" : "Solve a Expert puzzle under par without a hint",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.par.expert-en-US",
+          "name" : "Under Par: Expert"
+        }
+      ],
+      "ihs.ach.par.hard" : [
+        {
+          "afterEarnedDescription" : "You solved a Hard puzzle under par without a hint",
+          "beforeEarnedDescription" : "Solve a Hard puzzle under par without a hint",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.par.hard-en-US",
+          "name" : "Under Par: Hard"
+        }
+      ],
+      "ihs.ach.par.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved a Nightmare puzzle under par without a hint",
+          "beforeEarnedDescription" : "Solve a Nightmare puzzle under par without a hint",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.par.nightmare-en-US",
+          "name" : "Under Par: Nightmare"
+        }
+      ],
+      "ihs.ach.run5.expert" : [
+        {
+          "afterEarnedDescription" : "You solved 5 Expert puzzles in one run",
+          "beforeEarnedDescription" : "Solve 5 Expert puzzles in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.run5.expert-en-US",
+          "name" : "Five in a Run: Expert"
+        }
+      ],
+      "ihs.ach.run5.hard" : [
+        {
+          "afterEarnedDescription" : "You solved 5 Hard puzzles in one run",
+          "beforeEarnedDescription" : "Solve 5 Hard puzzles in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.run5.hard-en-US",
+          "name" : "Five in a Run: Hard"
+        }
+      ],
+      "ihs.ach.run5.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved 5 Nightmare puzzles in one run",
+          "beforeEarnedDescription" : "Solve 5 Nightmare puzzles in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.run5.nightmare-en-US",
+          "name" : "Five in a Run: Nightmare"
+        }
+      ],
+      "ihs.ach.run10" : [
+        {
+          "afterEarnedDescription" : "You solved 10 puzzles in one run",
+          "beforeEarnedDescription" : "Solve 10 puzzles in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.run10-en-US",
+          "name" : "Ten in a Run"
+        }
+      ],
+      "ihs.ach.score1m" : [
+        {
+          "afterEarnedDescription" : "You scored 1,000,000 points in one run",
+          "beforeEarnedDescription" : "Score 1,000,000 points in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.score1m-en-US",
+          "name" : "Million Point Run"
+        }
+      ],
+      "ihs.ach.score50k" : [
+        {
+          "afterEarnedDescription" : "You scored 50,000 points in one run",
+          "beforeEarnedDescription" : "Score 50,000 points in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.score50k-en-US",
+          "name" : "50,000 Run"
+        }
+      ],
+      "ihs.ach.score250k" : [
+        {
+          "afterEarnedDescription" : "You scored 250,000 points in one run",
+          "beforeEarnedDescription" : "Score 250,000 points in one run",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.score250k-en-US",
+          "name" : "250,000 Run"
+        }
+      ],
+      "ihs.ach.solve10.expert" : [
+        {
+          "afterEarnedDescription" : "You solved 10 Expert puzzles",
+          "beforeEarnedDescription" : "Solve 10 Expert puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve10.expert-en-US",
+          "name" : "Ten Expert Solves"
+        }
+      ],
+      "ihs.ach.solve10.hard" : [
+        {
+          "afterEarnedDescription" : "You solved 10 Hard puzzles",
+          "beforeEarnedDescription" : "Solve 10 Hard puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve10.hard-en-US",
+          "name" : "Ten Hard Solves"
+        }
+      ],
+      "ihs.ach.solve10.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved 10 Nightmare puzzles",
+          "beforeEarnedDescription" : "Solve 10 Nightmare puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve10.nightmare-en-US",
+          "name" : "Ten Nightmare Solves"
+        }
+      ],
+      "ihs.ach.solve100.expert" : [
+        {
+          "afterEarnedDescription" : "You solved 100 Expert puzzles",
+          "beforeEarnedDescription" : "Solve 100 Expert puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve100.expert-en-US",
+          "name" : "100 Expert Solves"
+        }
+      ],
+      "ihs.ach.solve100.hard" : [
+        {
+          "afterEarnedDescription" : "You solved 100 Hard puzzles",
+          "beforeEarnedDescription" : "Solve 100 Hard puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve100.hard-en-US",
+          "name" : "100 Hard Solves"
+        }
+      ],
+      "ihs.ach.solve100.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved 100 Nightmare puzzles",
+          "beforeEarnedDescription" : "Solve 100 Nightmare puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve100.nightmare-en-US",
+          "name" : "100 Nightmare Solves"
+        }
+      ],
+      "ihs.ach.solve500.expert" : [
+        {
+          "afterEarnedDescription" : "You solved 500 Expert puzzles",
+          "beforeEarnedDescription" : "Solve 500 Expert puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve500.expert-en-US",
+          "name" : "500 Expert Solves"
+        }
+      ],
+      "ihs.ach.solve500.hard" : [
+        {
+          "afterEarnedDescription" : "You solved 500 Hard puzzles",
+          "beforeEarnedDescription" : "Solve 500 Hard puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve500.hard-en-US",
+          "name" : "500 Hard Solves"
+        }
+      ],
+      "ihs.ach.solve500.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved 500 Nightmare puzzles",
+          "beforeEarnedDescription" : "Solve 500 Nightmare puzzles",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solve500.nightmare-en-US",
+          "name" : "500 Nightmare Solves"
+        }
+      ],
+      "ihs.ach.solveall.expert" : [
+        {
+          "afterEarnedDescription" : "You solved 1,500 Expert puzzles",
+          "beforeEarnedDescription" : "Solve 1,500 Expert puzzles, as many as the tier holds",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solveall.expert-en-US",
+          "name" : "Every Expert Puzzle"
+        }
+      ],
+      "ihs.ach.solveall.hard" : [
+        {
+          "afterEarnedDescription" : "You solved 1,500 Hard puzzles",
+          "beforeEarnedDescription" : "Solve 1,500 Hard puzzles, as many as the tier holds",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solveall.hard-en-US",
+          "name" : "Every Hard Puzzle"
+        }
+      ],
+      "ihs.ach.solveall.nightmare" : [
+        {
+          "afterEarnedDescription" : "You solved 1,500 Nightmare puzzles",
+          "beforeEarnedDescription" : "Solve 1,500 Nightmare puzzles, as many as the tier holds",
+          "locale" : "en-US",
+          "localID" : "ihs.ach.solveall.nightmare-en-US",
+          "name" : "Every Nightmare Puzzle"
+        }
+      ]
+    },
+    "achievements" : [
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 10,
+        "referenceName" : "First Hard Solve",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.first.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 15,
+        "referenceName" : "Ten Hard Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve10.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "100 Hard Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve100.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 40,
+        "referenceName" : "500 Hard Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve500.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 50,
+        "referenceName" : "Every Hard Puzzle",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solveall.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 15,
+        "referenceName" : "Clean Hard Solve",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.clean.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 15,
+        "referenceName" : "Under Par: Hard",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.par.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "Five in a Run: Hard",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.run5.hard"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 15,
+        "referenceName" : "First Expert Solve",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.first.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "Ten Expert Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve10.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 40,
+        "referenceName" : "100 Expert Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve100.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 50,
+        "referenceName" : "500 Expert Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve500.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 75,
+        "referenceName" : "Every Expert Puzzle",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solveall.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "Clean Expert Solve",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.clean.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "Under Par: Expert",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.par.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "Five in a Run: Expert",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.run5.expert"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "First Nightmare Solve",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.first.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 25,
+        "referenceName" : "Ten Nightmare Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve10.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 50,
+        "referenceName" : "100 Nightmare Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve100.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 60,
+        "referenceName" : "500 Nightmare Solves",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solve500.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 95,
+        "referenceName" : "Every Nightmare Puzzle",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.solveall.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "Clean Nightmare Solve",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.clean.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "Under Par: Nightmare",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.par.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 40,
+        "referenceName" : "Five in a Run: Nightmare",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.run5.nightmare"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 10,
+        "referenceName" : "Full Combo",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.combo5"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 10,
+        "referenceName" : "Chain of 10",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.chain10"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "Chain of 20",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.chain20"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "Chain of 40",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.chain40"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 30,
+        "referenceName" : "Ten in a Run",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.run10"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 15,
+        "referenceName" : "Last Heart",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.comeback"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 10,
+        "referenceName" : "50,000 Run",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.score50k"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 20,
+        "referenceName" : "250,000 Run",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.score250k"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "points" : 40,
+        "referenceName" : "Million Point Run",
+        "repeatable" : false,
+        "showBeforeEarned" : true,
+        "vendorIdentifier" : "ihs.ach.score1m"
+      }
+    ],
+    "leaderboardImages" : {
+      "ihs.lb.chain.expert-en-US" : [
+        {
+          "localID" : "ihs.lb.chain.expert-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.chain.expert-en-US.png"
+        }
+      ],
+      "ihs.lb.chain.hard-en-US" : [
+        {
+          "localID" : "ihs.lb.chain.hard-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.chain.hard-en-US.png"
+        }
+      ],
+      "ihs.lb.chain.nightmare-en-US" : [
+        {
+          "localID" : "ihs.lb.chain.nightmare-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.chain.nightmare-en-US.png"
+        }
+      ],
+      "ihs.lb.fastest.expert-en-US" : [
+        {
+          "localID" : "ihs.lb.fastest.expert-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.fastest.expert-en-US.png"
+        }
+      ],
+      "ihs.lb.fastest.hard-en-US" : [
+        {
+          "localID" : "ihs.lb.fastest.hard-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.fastest.hard-en-US.png"
+        }
+      ],
+      "ihs.lb.fastest.nightmare-en-US" : [
+        {
+          "localID" : "ihs.lb.fastest.nightmare-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.fastest.nightmare-en-US.png"
+        }
+      ],
+      "ihs.lb.run.expert-en-US" : [
+        {
+          "localID" : "ihs.lb.run.expert-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.run.expert-en-US.png"
+        }
+      ],
+      "ihs.lb.run.hard-en-US" : [
+        {
+          "localID" : "ihs.lb.run.hard-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.run.hard-en-US.png"
+        }
+      ],
+      "ihs.lb.run.nightmare-en-US" : [
+        {
+          "localID" : "ihs.lb.run.nightmare-en-US",
+          "url" : "en-US\/LeaderboardImage-ihs.lb.run.nightmare-en-US.png"
+        }
+      ]
+    },
+    "leaderboardLocalizations" : {
+      "ihs.lb.chain.expert" : [
+        {
+          "formatterSuffix" : " cells",
+          "formatterSuffixSingular" : " cell",
+          "locale" : "en-US",
+          "localID" : "ihs.lb.chain.expert-en-US",
+          "name" : "Longest Chain: Expert"
+        }
+      ],
+      "ihs.lb.chain.hard" : [
+        {
+          "formatterSuffix" : " cells",
+          "formatterSuffixSingular" : " cell",
+          "locale" : "en-US",
+          "localID" : "ihs.lb.chain.hard-en-US",
+          "name" : "Longest Chain: Hard"
+        }
+      ],
+      "ihs.lb.chain.nightmare" : [
+        {
+          "formatterSuffix" : " cells",
+          "formatterSuffixSingular" : " cell",
+          "locale" : "en-US",
+          "localID" : "ihs.lb.chain.nightmare-en-US",
+          "name" : "Longest Chain: Nightmare"
+        }
+      ],
+      "ihs.lb.fastest.expert" : [
+        {
+          "locale" : "en-US",
+          "localID" : "ihs.lb.fastest.expert-en-US",
+          "name" : "Fastest Solve: Expert"
+        }
+      ],
+      "ihs.lb.fastest.hard" : [
+        {
+          "locale" : "en-US",
+          "localID" : "ihs.lb.fastest.hard-en-US",
+          "name" : "Fastest Solve: Hard"
+        }
+      ],
+      "ihs.lb.fastest.nightmare" : [
+        {
+          "locale" : "en-US",
+          "localID" : "ihs.lb.fastest.nightmare-en-US",
+          "name" : "Fastest Solve: Nightmare"
+        }
+      ],
+      "ihs.lb.run.expert" : [
+        {
+          "formatterSuffix" : " points",
+          "formatterSuffixSingular" : " point",
+          "locale" : "en-US",
+          "localID" : "ihs.lb.run.expert-en-US",
+          "name" : "Best Run: Expert"
+        }
+      ],
+      "ihs.lb.run.hard" : [
+        {
+          "formatterSuffix" : " points",
+          "formatterSuffixSingular" : " point",
+          "locale" : "en-US",
+          "localID" : "ihs.lb.run.hard-en-US",
+          "name" : "Best Run: Hard"
+        }
+      ],
+      "ihs.lb.run.nightmare" : [
+        {
+          "formatterSuffix" : " points",
+          "formatterSuffixSingular" : " point",
+          "locale" : "en-US",
+          "localID" : "ihs.lb.run.nightmare-en-US",
+          "name" : "Best Run: Nightmare"
+        }
+      ]
+    },
+    "leaderboards" : [
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "INTEGER",
+        "referenceName" : "Best Run Hard",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "DESC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.run.hard",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "ELAPSED_TIME_SECOND",
+        "referenceName" : "Fastest Solve Hard",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "ASC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.fastest.hard",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "INTEGER",
+        "referenceName" : "Longest Chain Hard",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "DESC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.chain.hard",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "INTEGER",
+        "referenceName" : "Best Run Expert",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "DESC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.run.expert",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "ELAPSED_TIME_SECOND",
+        "referenceName" : "Fastest Solve Expert",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "ASC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.fastest.expert",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "INTEGER",
+        "referenceName" : "Longest Chain Expert",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "DESC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.chain.expert",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "INTEGER",
+        "referenceName" : "Best Run Nightmare",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "DESC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.run.nightmare",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "ELAPSED_TIME_SECOND",
+        "referenceName" : "Fastest Solve Nightmare",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "ASC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.fastest.nightmare",
+        "visibility" : "SHOW_FOR_ALL"
+      },
+      {
+        "activityProperties" : {
+
+        },
+        "archived" : false,
+        "defaultFormatter" : "INTEGER",
+        "referenceName" : "Longest Chain Nightmare",
+        "scoreRangeEnd" : null,
+        "scoreRangeStart" : null,
+        "scoreSortType" : "DESC",
+        "submissionType" : "BEST_SCORE",
+        "vendorIdentifier" : "ihs.lb.chain.nightmare",
+        "visibility" : "SHOW_FOR_ALL"
+      }
+    ]
+  }
+}

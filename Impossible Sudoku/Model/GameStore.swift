@@ -77,6 +77,8 @@ final class GameStore: ObservableObject {
 
     let clock = GameClock()
     var onEvent: ((GameEvent) -> Void)?
+    /// Milestones for Game Center achievements and leaderboards. Set by the full app; the App Clip leaves it nil.
+    var onRecord: ((RecordEvent) -> Void)?
     /// Set by the app from scenePhase; the clock only runs while the app is in front.
     var appActive = true { didSet { if appActive && !oldValue { lastTick = Date() } } }
     /// Set by the app: VoiceOver or Switch Control is running, so waits are longer.
@@ -242,6 +244,7 @@ final class GameStore: ObservableObject {
         if r.score > 0 && r.score > best(r.tier).run { updateBest(r.tier) { $0.run = r.score }; pb = true }
         run = nil
         save()
+        onRecord?(.runEnded(tier: r.tier, score: r.score, solved: r.solved))
         return pb
     }
 
@@ -810,7 +813,11 @@ final class GameStore: ObservableObject {
         if out.fills.count > r.bestChain && !own.isEmpty && !out.unscored { r.bestChain = out.fills.count }
         held.subtract(out.fills.map(\.cell))
         pruneUndo(&r.game)
+        let before = run
         run = r
+        if let b = before, r.bestChain > b.bestChain || r.bestCombo > b.bestCombo {
+            onRecord?(.moves(tier: r.tier, chain: r.bestChain, combo: r.bestCombo))
+        }
         if r.bestCombo > best(r.tier).combo { updateBest(r.tier) { $0.combo = r.bestCombo } }
         if r.bestChain > best(r.tier).chain { updateBest(r.tier) { $0.chain = r.bestChain } }
         // A paid hint stays until the board moves on from it: its own cell is filled, or one of its pattern cells is.
@@ -1099,6 +1106,7 @@ final class GameStore: ObservableObject {
         let cleanBonus = clean ? Int((Rules.cleanBonus * m).rounded()) : 0
         r.score += timeBonus + cleanBonus
         r.solved += 1
+        let heartsBefore = r.hearts
         let healed = g.mistakes == 0 && r.hearts < Rules.hearts
         if healed { r.hearts += 1 }
         var fastPB = false
@@ -1120,6 +1128,8 @@ final class GameStore: ObservableObject {
         save()
         celebrating = false
         onEvent?(.solved)
+        onRecord?(.solved(tier: r.tier, clean: clean, underPar: !helped && underPar > 0, heartsLeft: heartsBefore,
+                          runSolved: r.solved, runScore: r.score))
         overlay = .solved(SolvedSummary(puzzleNumber: r.solved, previousRunScore: previousRunScore,
                                         rating: g.rating, tech: g.tech, elapsed: g.elapsed, par: Rules.par(g.rating),
                                         points: g.points, timeBonus: timeBonus, cleanBonus: clean ? cleanBonus : nil,
